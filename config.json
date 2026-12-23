@@ -1,0 +1,24 @@
+{
+    "_readme": "All links and settings live here. This file is PUBLIC (served with the website), so never put passwords or secret keys in it.",
+
+    "mediapipeBaseUrl": "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/",
+
+    "supabaseUrl": "https://lrfsxieiufqbaffllwny.supabase.co",
+    "supabaseKey": "sb_publishable_gM7udafTBhkhKyHwQdRLYQ_FXDV546H",
+    "photoBucket": "student-photos",
+    "allowUpdates": false,
+    "loginUrl": "../Signup-in-Page/",
+
+    "allowedEmailDomain": "@mitaoe.ac.in",
+    "institutionName": "MIT Academy of Engineering (MIT AoE)",
+    "appName": "MIT-VisionAuth",
+    "appVersion": "v5.0 AI",
+    "holdDurationMs": 1500,
+    "imageOptimization": {
+        "maxWidth": 640,
+        "maxHeight": 480,
+        "quality": 0.90
+    },
+    "academicYearStartMonth": 7,
+    "courseDurationYears": 4
+}

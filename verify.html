@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>MIT-VisionAuth: Email verification</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f6f6f9; font-family: system-ui, sans-serif; color: #2a0e4f; }
+    main { margin: 16px; padding: 32px; max-width: 360px; text-align: center; background: #fff; border: 2px solid #aebfe0; border-radius: 20px; }
+  </style>
+</head>
+<body>
+  <main><h1>MIT-VisionAuth</h1><p id="status">Verifying your email…</p></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script>
+    // This page only records the verification. It saves no login and goes nowhere else.
+    (async () => {
+      const status = document.getElementById('status');
+      try {
+        const query = new URLSearchParams(location.search);
+        const cfg = await (await fetch('./config.json', { cache: 'no-store' })).json();
+        const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
+          auth: { persistSession: false, autoRefreshToken: false, storageKey: 'va-verify' }
+        });
+        if (query.get('token_hash')) {
+          const { error } = await sb.auth.verifyOtp({ token_hash: query.get('token_hash'), type: 'email' });
+          if (error) throw error;
+        }
+        const { data } = await sb.auth.getSession();
+        if (!data.session) throw new Error('no session');
+        const { error } = await sb.rpc('mark_email_verified');
+        if (error) throw error;
+        await sb.auth.signOut({ scope: 'local' });
+        status.textContent = 'Email verified. You can close this tab and go back to your registration.';
+      } catch (e) {
+        status.textContent = 'This link has expired or was already used. Tap Verify on the registration page to get a new one.';
+      }
+      history.replaceState(null, '', location.pathname);
+    })();
+  </script>
+</body>
+</html>

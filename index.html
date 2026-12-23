@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="violet" class="h-full bg-slate-100 text-slate-900">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIT-VisionAuth | Smart Attendance Registration System</title>
+
+    <!-- ================================================================== -->
+    <!-- SECURITY + LIBRARY LINKS (head) -->
+    <!-- The links below are library CDNs the browser needs BEFORE app.js runs, so they live here. -->
+    <!-- The Content-Security-Policy lists every host the page may load from / send data to. -->
+    <!-- Backend URL, model URL and data files are NOT here: they are in config.json. -->
+    <!-- If you ever change the backend host, add it to connect-src below as well. -->
+    <!-- ================================================================== -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' blob: https://lrfsxieiufqbaffllwny.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="no-referrer">
+
+    <!-- Tailwind CSS CDN (version pinned) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+        // Colours come from CSS variables in styles.css (see the THEME section there).
+        // Swap palette by adding data-theme="gold|navy|sage|burgundy|teal" to the <html> tag.
+        const themeColor = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+        const themeScale = (prefix, steps) => Object.fromEntries(steps.map((s) => [s, themeColor(`${prefix}-${s}`)]));
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#0f172a',
+                            900: '#0b1329',
+                            950: '#040711'
+                        },
+                        cyan: themeScale('a', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]),
+                        blue: { 600: themeColor('a-700') },
+                        slate: themeScale('n', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]),
+                        amber: themeScale('w', [50, 100, 300, 400, 500, 600, 700, 800, 900])
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Supabase client (version pinned) - must load before app.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="portal-auth.js" defer></script>
+    <style id="auth-gate">body { visibility: hidden; }</style>
+    <script src="decorative/decorative.js" defer></script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- MediaPipe Face Mesh (version pinned; must match locateFile in app.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"
+        crossorigin="anonymous"></script>
+</head>
+
+<body
+    class="min-h-screen flex flex-col justify-between bg-slate-100 text-slate-900 antialiased selection:bg-cyan-600 selection:text-white">
+
+    <!-- ===== PAGE HEADER (logo, title, status dot) ===== -->
+    <header class="border-b border-slate-800 bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+        <div
+            class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 select-none min-w-0">
+                <div
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-slate-950 font-extrabold text-lg sm:text-xl shadow-lg shrink-0">
+                    <i class="fa-solid fa-id-card"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="app-title-display"
+                            class="font-extrabold text-lg sm:text-xl tracking-tight text-white whitespace-nowrap">MIT-VisionAuth</span>
+                        <span id="app-version-badge"
+                            class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 font-mono font-bold whitespace-nowrap shrink-0">v5.0
+                            AI</span>
+                    </div>
+                    <p id="app-sub-title" class="text-[11px] sm:text-xs text-slate-300 font-medium truncate">MIT AoE •
+                        AI Smart Attendance<span class="hidden sm:inline"> Registration System</span></p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-signout" class="text-xs font-semibold text-slate-200 border border-slate-600 rounded-lg px-3 py-1.5">Sign out</button>
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-200 bg-slate-800/90 p-2 sm:px-3 sm:py-1.5 rounded-lg border border-slate-700 shadow-sm"
+                    title="AI Sensing Engine Active">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="font-mono hidden sm:inline whitespace-nowrap">AI Sensing Engine Active</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER & WIZARD STEPS -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 flex-1 w-full flex flex-col">
+
+        <!-- ===== STEP BAR (the 1-2-3-4 boxes at the top; styled by renderStepNav in app.js) ===== -->
+        <div class="mb-5 sm:mb-8">
+            <div class="grid grid-cols-4 gap-2 sm:gap-5 relative">
+                <div id="step-nav-1"
+                    class="step-nav-item flex items-center space-x-3 p-3.5 rounded-xl transition-all shadow-sm">
+                    <div
+                        class="step-num w-9 h-9 rounded-lg font-bold flex items-center justify-center shrink-0 text-base">
+                        1</div>
+                    <div class="hidden md:block overflow-hidden">
+                        <div class="step-label-sub text-xs font-bold uppercase tracking-wider">Step 1</div>
+                        <div class="step-label-main text-sm font-bold truncate">Student Data</div>
+                    </div>
+                </div>
+
+                <div id="step-nav-2"
+                    class="step-nav-item flex items-center space-x-3 p-3.5 rounded-xl transition-all shadow-sm">
+                    <div
+                        class="step-num w-9 h-9 rounded-lg font-bold flex items-center justify-center shrink-0 text-base">
+                        2</div>
+                    <div class="hidden md:block overflow-hidden">
+                        <div class="step-label-sub text-xs font-bold uppercase tracking-wider">Step 2</div>
+                        <div class="step-label-main text-sm font-bold truncate">Face Capture</div>
+                    </div>
+                </div>
+
+                <div id="step-nav-3"
+                    class="step-nav-item flex items-center space-x-3 p-3.5 rounded-xl transition-all shadow-sm">
+                    <div
+                        class="step-num w-9 h-9 rounded-lg font-bold flex items-center justify-center shrink-0 text-base">
+                        3</div>
+                    <div class="hidden md:block overflow-hidden">
+                        <div class="step-label-sub text-xs font-bold uppercase tracking-wider">Step 3</div>
+                        <div class="step-label-main text-sm font-bold truncate">Verification</div>
+                    </div>
+                </div>
+
+                <div id="step-nav-4"
+                    class="step-nav-item flex items-center space-x-3 p-3.5 rounded-xl transition-all shadow-sm">
+                    <div
+                        class="step-num w-9 h-9 rounded-lg font-bold flex items-center justify-center shrink-0 text-base">
+                        4</div>
+                    <div class="hidden md:block overflow-hidden">
+                        <div class="step-label-sub text-xs font-bold uppercase tracking-wider">Step 4</div>
+                        <div class="step-label-main text-sm font-bold truncate">Submission</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================== -->
+        <!-- STEP 1 - STUDENT DATA FORM  (starts here) -->
+        <!-- Name, contact number, PRN, locked email, department/year/division/batch, consent. -->
+        <!-- Logic: "STEP 1" section in app.js -->
+        <!-- ================================================================== -->
+        <section id="step-section-1" class="step-content space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-8 shadow-xl">
+                <div
+                    class="border-b border-slate-200 pb-5 mb-6 flex justify-between items-start flex-col sm:flex-row gap-3 sm:gap-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-user-graduate text-cyan-600"></i>
+                            Student Academic Registration
+                        </h2>
+                        <p class="text-sm font-medium text-slate-600 mt-1">Provide accurate institution details for
+                            dataset mapping and facial model training.</p>
+                    </div>
+                    <span
+                        class="text-xs px-3 py-1.5 bg-cyan-100 text-cyan-800 border border-cyan-300 rounded-full font-mono font-bold">MIT
+                        AoE Dataset Standard</span>
+                </div>
+
+                <!-- Duplicate Registration Banner -->
+                <div id="prn-registered-banner"
+                    class="hidden bg-amber-50 border-2 border-amber-400 rounded-xl p-4 sm:p-5 mb-6 shadow-sm">
+                    <div class="flex items-start space-x-3">
+                        <div
+                            class="w-10 h-10 rounded-lg bg-amber-500/20 text-amber-800 flex items-center justify-center text-xl shrink-0 font-bold">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3
+                                class="text-sm font-extrabold text-amber-900 flex items-center gap-2 uppercase tracking-wider">
+                                This PRN is already registered
+                            </h3>
+                            <p class="text-xs font-medium text-amber-800 mt-1 leading-relaxed">
+                                You can replace your existing photos with a fresh 8-angle capture. To confirm it is
+                                you, the details you enter must match your earlier registration.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="student-form" onsubmit="handleStep1Submit(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+                        <div>
+                            <!-- Full Name Input Field -->
+                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Full
+                                Name <span class="text-rose-600">*</span></label>
+                            <input type="text" id="input-fullname" required maxlength="100" autocomplete="name"
+                                placeholder="e.g. Aditi Rajesh Sharma"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-semibold text-sm focus:outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 transition shadow-sm">
+                        </div>
+
+                        <div>
+                            <!-- Contact Number Input Field -->
+                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Contact
+                                Number <span class="text-rose-600">*</span></label>
+                            <div class="relative">
+                                <span
+                                    class="absolute left-4 top-3 text-slate-500 font-mono font-bold text-sm">+91</span>
+                                <input type="tel" id="input-phone" maxlength="10" inputmode="numeric"
+                                    autocomplete="tel-national" required placeholder="9876543210"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-14 pr-4 py-3 text-slate-900 font-mono font-bold text-sm focus:outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 transition shadow-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <!-- PRN / Registration Number Input Field -->
+                            <div class="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 mb-2">
+                                <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">PRN /
+                                    Registration Number <span class="text-rose-600">*</span></label>
+                                <span id="prn-check-spinner" class="text-xs font-mono font-bold text-cyan-700 hidden">
+                                    <i class="fa-solid fa-circle-notch animate-spin mr-1"></i> Checking PRN...
+                                </span>
+                            </div>
+                            <input type="text" id="input-prn" required placeholder="e.g. 202401110044"
+                                inputmode="numeric" maxlength="12" autocomplete="off"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-mono font-bold text-sm focus:outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 transition uppercase shadow-sm">
+                            <span class="text-xs text-slate-500 font-medium mt-1 block">Department, year and email are
+                                filled automatically. If your year is wrong, you can change it.</span>
+                            <span id="prn-detect-info" class="text-xs font-bold mt-1.5 block"></span>
+                        </div>
+
+                        <div>
+                            <!-- College Email ID Input Field -->
+                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">College
+                                Email ID <span class="text-rose-600">*</span></label>
+                            <input type="email" id="input-email" required placeholder="PRN@mitaoe.ac.in"
+                                autocomplete="off"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-semibold text-sm focus:outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 transition shadow-sm">
+                            <span id="email-domain-hint" class="text-xs text-slate-500 font-medium mt-1 block">Must end
+                                with official domain (@mitaoe.ac.in).</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+                        <!-- Department Input Field -->
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Department
+                                <span class="text-rose-600">*</span></label>
+                            <select id="input-department" required onchange="onDepartmentChange()"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-semibold text-sm focus:outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 transition shadow-sm">
+                                <option value="" disabled selected>Select Academic Department</option>
+                                <option value="CSE(AIML)">Computer Science & Engineering (AI ML)</option>
+                                <option value="CSE(DS)">Computer Science & Engineering (Data Science)</option>
+                                <option value="CSE(SE)">Computer Science & Engineering (Software Engineering)</option>
+                                <option value="CSE">Computer Science & Engineering</option>
+                                <option value="IT">Information Technology</option>
+                                <option value="EnTC">Electronics & Telecommunication Engineering</option>
+                                <option value="EEE">Electrical & Electronics Engineering</option>
+                                <option value="MECH">Mechanical Engineering</option>
+                                <option value="CIVIL">Civil Engineering</option>
+                                <option value="CHEM">Chemical Engineering</option>
+                            </select>
+                        </div>
+
+                        <!-- Year of Study Input Field -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Year of
+                                Study <span class="text-rose-600">*</span></label>
+                            <select id="input-year" required onchange="onYearChange()"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-3 text-slate-900 font-semibold text-sm focus:outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 transition shadow-sm">
+                                <option value="" disabled selected>Year</option>
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
+                                <option value="4th Year">4th Year</option>
+                            </select>
+                        </div>
+
+                        <!-- Division Input Field -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Division
+                                <span class="text-rose-600">*</span></label>
+                            <select id="input-division" required onchange="onDivisionChange()" disabled
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-semibold text-sm focus:outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 disabled:opacity-50 transition shadow-sm">
+                                <option value="" disabled selected>Select Year of Study First</option>
+                            </select>
+                        </div>
+
+                        <!-- Batch Input Field -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Batch
+                                <span class="text-rose-600">*</span></label>
+                            <select id="input-batch" required disabled
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-semibold text-sm focus:outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 disabled:opacity-50 transition shadow-sm">
+                                <option value="" disabled selected>Select Division First</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-4 flex items-start space-x-3 mt-6">
+                        <input type="checkbox" id="check-consent" required
+                            class="mt-1 w-4 h-4 rounded bg-white border-slate-300 text-cyan-600 focus:ring-cyan-500">
+                        <label for="check-consent"
+                            class="text-xs font-medium text-slate-700 leading-relaxed cursor-pointer">
+                            <strong class="text-slate-900 font-bold">Academic Research Data Consent:</strong> I hereby
+                            give explicit consent for my biometric facial dataset samples to be recorded and processed
+                            exclusively for the academic development and evaluation of the MIT AoE Smart Face
+                            Recognition Attendance System.
+                        </label>
+                    </div>
+
+                    <div class="flex justify-end pt-4">
+                        <button id="btn-start-session" type="submit"
+                            class="w-full sm:w-auto px-5 sm:px-8 py-3.5 bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold rounded-xl shadow-lg shadow-cyan-600/30 transition flex items-center justify-center gap-2 text-sm sm:text-base text-center">
+                            <span id="btn-start-label">Start Automatic AI Camera Session</span>
+                            <i class="fa-solid fa-arrow-right shrink-0"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+        <!-- ===== END OF STEP 1 ===== -->
+
+        <!-- ================================================================== -->
+        <!-- STEP 2 - FACE CAPTURE  (starts here) -->
+        <!-- Camera window, pose hints, progress, pose list and thumbnails. -->
+        <!-- Logic: "STEP 2" section in app.js -->
+        <!-- ================================================================== -->
+        <section id="step-section-2" class="step-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+
+                <!-- Phones: the card runs edge-to-edge and the camera is a tall 3:4 frame (like a camera app). -->
+                <div
+                    class="lg:col-span-8 min-w-0 bg-white -mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-slate-200 p-3 sm:p-6 flex flex-col items-center justify-between shadow-xl relative">
+
+                    <div class="w-full flex items-center mb-3 sm:mb-4 z-10">
+                        <div class="flex items-center space-x-2">
+                            <span id="live-sensor-dot" class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span id="live-sensor-label"
+                                class="text-xs font-mono font-extrabold text-slate-800 uppercase tracking-wider">Live
+                                AI Pose Sensor</span>
+                        </div>
+                    </div>
+
+                    <div
+                        class="relative -mx-3 w-[calc(100%+1.5rem)] max-w-none aspect-[3/4] sm:mx-0 sm:w-full sm:max-w-lg sm:aspect-[4/3] bg-transparent rounded-none sm:rounded-2xl border-0 overflow-hidden flex items-center justify-center group">
+
+                        <video id="webcam-feed" autoplay playsinline muted
+                            class="w-full h-full object-cover transform scale-x-[-1]"></video>
+                        <canvas id="mesh-canvas"
+                            class="absolute inset-0 w-full h-full object-cover pointer-events-none transform scale-x-[-1]"></canvas>
+                        <canvas id="snapshot-canvas" class="hidden"></canvas>
+
+                        <!-- Pose hint + AI status. Stacked on phones so neither one gets cut off. -->
+                        <!-- Top status area: ONE row (direction arrow + status) and, only when needed, ONE small tip line under it.
+                             Logic: updatePoseUI + SECTION 2B in app.js -->
+                        <div
+                            class="absolute top-2 sm:top-3 inset-x-2 sm:inset-x-3 flex flex-col items-center gap-1 z-20 pointer-events-none">
+                            <div class="flex items-center gap-1.5 max-w-full">
+                                <div id="direction-arrow-hud" class="hidden shrink-0">
+                                    <div
+                                        class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-400 text-slate-950 border border-amber-300 shadow-xl flex items-center justify-center text-sm arrow-indicator">
+                                        <span id="arrow-icon-container"><i class="fa-solid fa-arrow-left"></i></span>
+                                        <span id="arrow-text-label" class="sr-only">TURN LEFT</span>
+                                    </div>
+                                </div>
+
+                                <div id="ai-sensing-badge"
+                                    class="min-w-0 text-[11px] sm:text-xs font-mono font-bold text-cyan-200 bg-slate-950/90 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-cyan-500/50 shadow-xl flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-notch animate-spin text-cyan-400 shrink-0"></i>
+                                    <span id="ai-status-text" class="leading-snug">Initializing AI face sensor...</span>
+                                </div>
+                            </div>
+
+                            <!-- Lighting / visibility tip (advice only; capture keeps running) -->
+                            <div id="quality-hint" class="hidden max-w-full">
+                                <div
+                                    class="text-[10px] sm:text-[11px] font-mono font-bold text-amber-200 bg-slate-950/80 px-2 py-0.5 rounded-lg border border-amber-400/40 shadow-lg flex items-center gap-1.5">
+                                    <i class="fa-solid fa-lightbulb text-amber-400 shrink-0"></i>
+                                    <span id="quality-hint-text" class="leading-snug"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="oval-guide"
+                            class="oval-overlay absolute w-[62%] h-[62%] sm:w-[42%] sm:h-[80%] pointer-events-none flex items-center justify-center z-10">
+                            <div class="w-full h-[1px] bg-cyan-400/40"></div>
+                            <div class="h-full w-[1px] bg-cyan-400/40 absolute"></div>
+                        </div>
+
+                        <!-- Hold-still progress sits over the whole camera frame (not inside the narrow oval). -->
+                        <div id="hold-progress-bar-container"
+                            class="absolute inset-x-2 sm:inset-x-3 bottom-2 sm:bottom-3 z-20 bg-slate-900/95 backdrop-blur-md rounded-lg p-2 sm:p-2.5 border border-slate-700 hidden shadow-xl pointer-events-none">
+                            <div
+                                class="flex justify-between items-center gap-2 text-[11px] sm:text-xs font-mono font-bold mb-1">
+                                <span class="text-emerald-400" id="hold-text-status">POSE MATCHED! HOLD STILL...</span>
+                                <span class="text-white shrink-0" id="hold-percentage">0%</span>
+                            </div>
+                            <div
+                                class="w-full h-2 sm:h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                <div id="hold-progress-fill"
+                                    class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 w-0 transition-all duration-75">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="camera-fallback"
+                            class="absolute inset-0 bg-slate-900 p-4 sm:p-6 flex flex-col items-center justify-center text-center space-y-3 z-30">
+                            <div
+                                class="w-12 h-12 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-video-slash"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-white">Camera Access Required</h3>
+                            <p class="text-xs text-slate-300 max-w-xs font-medium">Please allow camera permissions in
+                                your browser to proceed with face sample collection.</p>
+                            <button onclick="initializeCamera()"
+                                class="px-5 py-2.5 bg-cyan-600 text-white font-bold rounded-lg text-xs hover:bg-cyan-700 transition">
+                                Request Camera Permission
+                            </button>
+                        </div>
+
+                        <!-- Shown after the 8th photo: camera is switched off and capturing stops. -->
+                        <div id="camera-done-overlay"
+                            class="hidden absolute inset-0 z-40 bg-slate-900/95 p-4 flex flex-col items-center justify-center text-center gap-2.5">
+                            <div
+                                class="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-400 flex items-center justify-center text-2xl">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-white">All 8 photos captured</h3>
+                            <p class="text-xs text-slate-300 font-medium max-w-xs leading-relaxed">
+                                <i class="fa-solid fa-video-slash mr-1"></i>Camera turned off. Tap a thumbnail below to
+                                retake one angle, or continue to verify your photos.
+                            </p>
+                            <button type="button" onclick="retakeAllPhotos()"
+                                class="mt-1 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold rounded-lg text-xs border border-slate-600 transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Retake all photos
+                            </button>
+                        </div>
+
+                        <div id="shutter-flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-50">
+                        </div>
+                    </div>
+
+                    <div
+                        class="w-full mt-4 sm:mt-5 bg-slate-900 text-white rounded-xl p-3 sm:p-4 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div id="pose-icon"
+                                class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-lg sm:text-xl shrink-0">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] sm:text-xs font-extrabold text-cyan-400 uppercase tracking-wider break-words"
+                                    id="pose-step-title">Direct Frontal</div>
+                                <div class="text-sm sm:text-base font-extrabold text-white leading-snug break-words"
+                                    id="pose-instruction">0° (Center) -
+                                    Look straight into camera</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div
+                    class="lg:col-span-4 min-w-0 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+                            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Required 8 Image
+                                Angles</h3>
+                            <span
+                                class="text-xs font-bold text-slate-700 font-mono bg-slate-100 px-2.5 py-1 rounded-md border border-slate-300 whitespace-nowrap shrink-0"
+                                id="captured-ratio">0 / 8 Captured</span>
+                        </div>
+
+                        <div class="space-y-2 overflow-y-auto max-h-72 sm:max-h-[380px] pr-1" id="pose-list-container">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-200 mt-4 flex items-center justify-between gap-3">
+                        <button onclick="goToStep(1)"
+                            class="shrink-0 px-4 py-3.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-xs transition">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Back
+                        </button>
+                        <button id="btn-to-step3" onclick="goToStep(3)" disabled
+                            class="flex-1 min-w-0 px-4 sm:px-5 py-3.5 bg-cyan-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-cyan-700 text-white font-extrabold rounded-xl text-sm shadow-lg shadow-cyan-600/20 transition text-center flex items-center justify-center gap-2">
+                            <span>Verify Dataset Samples</span>
+                            <i class="fa-solid fa-arrow-right shrink-0"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xl">
+                <div
+                    class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                    <span>Captured Dataset Snapshots Preview</span>
+                    <span class="text-[11px] text-slate-500 font-medium normal-case sm:uppercase">Tap a thumbnail to
+                        retake
+                        that angle</span>
+                </div>
+                <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-3" id="thumbnail-tray">
+                </div>
+            </div>
+        </section>
+        <!-- ===== END OF STEP 2 ===== -->
+
+        <!-- ================================================================== -->
+        <!-- STEP 3 - VERIFY + SUBMIT  (starts here) -->
+        <!-- Review the 8 photos, then submit. The submit button locks while uploading. -->
+        <!-- Logic: "STEP 3" section in app.js -->
+        <!-- ================================================================== -->
+        <section id="step-section-3" class="step-content space-y-6 hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-8 shadow-xl space-y-5 sm:space-y-6">
+                <div class="border-b border-slate-200 pb-4 sm:pb-5">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                        <i class="fa-solid fa-clipboard-check text-cyan-600 shrink-0"></i>
+                        <span>Verify Your Photos</span>
+                    </h2>
+                    <p class="text-sm font-medium text-slate-600 mt-1">Check that all 8 face photos are clear and
+                        correctly framed, then submit.</p>
+                </div>
+
+                <div
+                    class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 sm:gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                    <div class="min-w-0">
+                        <span class="text-slate-500 block font-bold uppercase tracking-wider">Student Name</span>
+                        <strong class="text-slate-900 text-sm font-bold break-words" id="review-name">-</strong>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-slate-500 block font-bold uppercase tracking-wider">PRN Number</span>
+                        <strong class="text-cyan-700 text-sm font-mono font-bold break-all" id="review-prn">-</strong>
+                    </div>
+                    <div class="min-w-0 col-span-2 sm:col-span-1">
+                        <span class="text-slate-500 block font-bold uppercase tracking-wider">Department & Div</span>
+                        <strong class="text-slate-900 text-sm font-bold break-words" id="review-dept">-</strong>
+                    </div>
+                    <div class="min-w-0 col-span-2 sm:col-span-1">
+                        <span class="text-slate-500 block font-bold uppercase tracking-wider">Total Images</span>
+                        <strong class="text-emerald-700 text-sm font-mono font-bold">8 Samples (100%)</strong>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4" id="verification-grid">
+                </div>
+
+                <div id="upload-progress-container" class="space-y-2 hidden">
+                    <div class="flex justify-between gap-3 text-xs font-mono font-bold">
+                        <span id="upload-status-text" class="text-cyan-700 min-w-0">Uploading your photos...</span>
+                        <span id="upload-percentage" class="text-slate-900 font-bold shrink-0">0%</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                        <div id="upload-progress-bar"
+                            class="h-full bg-gradient-to-r from-cyan-600 to-blue-600 w-0 transition-all duration-300">
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-200">
+                    <button id="btn-retake-photos" onclick="goToStep(2)"
+                        class="w-full sm:w-auto px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Retake Photos</span>
+                    </button>
+                    <button id="btn-submit" onclick="submitDataset()"
+                        class="w-full sm:w-auto px-6 sm:px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2 text-sm disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:bg-emerald-600">
+                        <i id="submit-btn-icon" class="fa-solid fa-cloud-arrow-up"></i>
+                        <span id="submit-btn-label">Submit Registration</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+        <!-- ===== END OF STEP 3 ===== -->
+
+        <!-- ================================================================== -->
+        <!-- STEP 4 - SUBMISSION RECEIPT  (starts here) -->
+        <!-- Success screen shown after the upload. -->
+        <!-- Logic: "STEP 4" section in app.js -->
+        <!-- ================================================================== -->
+        <section id="step-section-4" class="step-content space-y-6 hidden">
+            <div
+                class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-12 text-center max-w-2xl mx-auto shadow-2xl space-y-6">
+
+                <div
+                    class="w-20 h-20 rounded-full bg-emerald-100 border-2 border-emerald-500 text-emerald-600 flex items-center justify-center text-4xl mx-auto shadow-lg">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div>
+                    <h2 id="receipt-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Dataset Submission
+                        Successful</h2>
+                    <p class="text-sm font-medium text-slate-600 mt-2">Your face photos have been submitted
+                        successfully. You can close this page or register the next student.</p>
+                </div>
+
+                <div
+                    class="bg-slate-50 rounded-2xl border border-slate-300 p-4 sm:p-6 text-left space-y-3 font-mono text-xs">
+                    <div
+                        class="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-3 border-b border-slate-200 pb-2">
+                        <span class="text-slate-500 font-bold">Transaction Reference:</span>
+                        <span class="text-cyan-700 font-bold break-all sm:text-right"
+                            id="receipt-ref-id">MIT-VA-2026-X9B21</span>
+                    </div>
+                    <div
+                        class="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-3 border-b border-slate-200 pb-2">
+                        <span class="text-slate-500 font-bold">Timestamp:</span>
+                        <span class="text-slate-800 font-semibold break-all sm:text-right"
+                            id="receipt-timestamp">-</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-3">
+                        <span class="text-slate-500 font-bold">Student PRN:</span>
+                        <span class="text-slate-800 font-semibold break-all sm:text-right" id="receipt-prn">-</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                    <button onclick="downloadReceiptPDF()"
+                        class="px-6 py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                        <span>Download Confirmation Receipt</span>
+                    </button>
+                    <button onclick="resetDatasetPortal()"
+                        class="px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-cyan-600/30">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Register Next Student</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+        <!-- ===== END OF STEP 4 ===== -->
+
+    </main>
+
+    <!-- ===== POPUP (belongs to STEP 1): "Update your registered images?" confirmation ===== -->
+    <div id="update-modal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm"
+        role="dialog" aria-modal="true" aria-labelledby="update-modal-title"
+        onclick="if (event.target === this) closeUpdateModal()">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+            <div class="flex items-start gap-3">
+                <div
+                    class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-camera-rotate"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 id="update-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">Update your
+                        registered images?</h3>
+                    <p class="text-sm text-slate-600 font-medium mt-1 leading-relaxed">
+                        PRN <strong id="update-modal-prn" class="font-mono text-slate-900 break-all"></strong> is
+                        already
+                        registered. Continue to capture 8 new photos that replace your existing images.
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+                <button type="button" onclick="closeUpdateModal()"
+                    class="w-full sm:w-auto px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-sm transition">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmUpdateImages()"
+                    class="w-full sm:w-auto px-5 py-3 bg-amber-600 hover:bg-amber-700 text-white font-extrabold rounded-xl text-sm shadow-lg shadow-amber-600/30 transition">
+                    Yes, update images
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PAGE FOOTER ===== -->
+    <footer class="border-t border-slate-200 bg-white py-4 text-xs font-medium text-slate-600">
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="text-center sm:text-left">
+                © 2026 MIT Academy of Engineering (MIT AoE). All Rights Reserved.
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="hover:text-slate-900 cursor-pointer">Research Ethics</span>
+                <span>•</span>
+                <span id="footer-version-display" class="font-mono text-cyan-700 font-bold">MIT-VisionAuth v5.0
+                    AI</span>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

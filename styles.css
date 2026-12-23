@@ -1,0 +1,904 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+
+/* ===== SHARED: page size + fonts (all steps) =====
+   Everything in the page is sized in rem, so raising the root size enlarges the whole layout
+   (text, buttons, spacing and the max content width) on big desktop screens. */
+html {
+    font-size: 16px;
+}
+
+@media (min-width: 1280px) {
+    html {
+        font-size: 18px;
+    }
+}
+
+@media (min-width: 1700px) {
+    html {
+        font-size: 20px;
+    }
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9375rem;
+}
+
+.code-font {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* ===== STEP 2 (face capture): oval face guide ===== */
+/* Vertical Face Framing Oval Guide */
+.oval-overlay {
+    box-shadow: none;
+    border: 4px dashed #6d32c4;
+    border-radius: 50%;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, border-style 0.25s ease;
+}
+
+.oval-overlay.matched-pose {
+    border-style: solid;
+    border-color: #059669;
+    box-shadow: 0 0 35px rgba(16, 185, 129, 0.8);
+}
+
+/* ===== SHARED: scrollbar ===== */
+/* Custom Scrollbar Styles */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #e2e8f0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #6d32c4;
+}
+
+/* ===== STEP 2 (face capture): shutter flash + pose arrow animation ===== */
+/* Camera Flash and HUD Animations */
+@keyframes flashEffect {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.shutter-flash {
+    animation: flashEffect 0.35s ease-out forwards;
+}
+
+@keyframes pulseArrow {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+.arrow-indicator {
+    animation: pulseArrow 1s infinite ease-in-out;
+}
+
+/* ===== SHARED: mobile safety =====
+   Mobile safety: never allow sideways scrolling, and keep long words inside their boxes */
+body {
+    overflow-x: hidden;
+}
+
+@media (max-width: 480px) {
+    body {
+        font-size: 14px;
+    }
+}
+
+
+/* =====================================================================================
+   GLASSMORPHISM THEME  -  Classic Cyan & Slate (blue)   (visual-only layer, appended to the original styles)
+   -------------------------------------------------------------------------------------
+   HOW THE COLOURS WORK
+   - The whole palette lives in the CSS variables right below (space-separated RGB triplets).
+   - index.html's tailwind.config points Tailwind's cyan / blue / slate / amber scales at these
+     variables, so every existing class (hover, gradients, alpha, and the ones app.js creates at
+     runtime) follows the palette automatically.
+   - To switch palette without editing anything else, add data-theme to the <html> tag, e.g.
+         <html lang="en" data-theme="navy" class="h-full bg-slate-100 text-slate-900">
+     Available: (none = blue/cyan)  gold  navy  sage  burgundy  teal
+   - Only look changes: translucency, blur, borders, shadows, colours. No sizes, layout, ids,
+     classes or logic are touched.
+   ===================================================================================== */
+
+/* ---------- Default palette: CLASSIC CYAN & SLATE (blue glass) ---------- */
+:root {
+    --a-50: 236 254 255;
+    --a-100: 207 250 254;
+    --a-200: 165 243 252;
+    --a-300: 103 232 249;
+    --a-400: 34 211 238;
+    --a-500: 6 182 212;
+    --a-600: 8 145 178;
+    --a-700: 14 116 144;
+    --a-800: 21 94 117;
+    --a-900: 22 78 99;
+    --a-hover: 14 116 144;
+    --on-accent: 255 255 255;
+    --n-50: 248 250 252;
+    --n-100: 241 245 249;
+    --n-200: 226 232 240;
+    --n-300: 203 213 225;
+    --n-400: 148 163 184;
+    --n-500: 90 106 130;
+    --n-600: 71 85 105;
+    --n-700: 51 65 85;
+    --n-800: 30 41 59;
+    --n-900: 15 23 42;
+    --n-950: 2 6 23;
+    --w-50: 255 251 235;
+    --w-100: 254 243 199;
+    --w-300: 252 211 77;
+    --w-400: 251 191 36;
+    --w-500: 245 158 11;
+    --w-600: 217 119 6;
+    --w-700: 180 83 9;
+    --w-800: 146 64 14;
+    --w-900: 120 53 15;
+    --tint: 255 255 255;
+    --blob-1: 6 182 212;
+    --blob-2: 37 99 235;
+    --blob-3: 16 185 129;
+    --blob-4: 8 145 178;
+
+    --glass-bg: rgb(var(--tint) / 0.50);
+    --glass-bg-soft: rgb(var(--tint) / 0.32);
+    --glass-bg-strong: rgb(var(--tint) / 0.68);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --glass-shadow: 0 8px 32px rgb(var(--n-900) / 0.12);
+    --glass-shadow-sm: 0 4px 16px rgb(var(--n-900) / 0.10);
+    --glass-blur: blur(16px) saturate(160%);
+    --glass-blur-sm: blur(10px) saturate(150%);
+
+    --glass-dark: rgb(var(--n-900) / 0.72);
+    --glass-dark-border: rgb(var(--n-400) / 0.25);
+}
+
+/* ---------- Preset: NAVY & SKY (CORPORATE BLUE) ---------- */
+:root[data-theme="navy"] {
+    --a-50: 239 246 255;
+    --a-100: 219 234 254;
+    --a-200: 191 219 254;
+    --a-300: 147 197 253;
+    --a-400: 96 165 250;
+    --a-500: 59 130 246;
+    --a-600: 37 99 235;
+    --a-700: 29 78 216;
+    --a-800: 30 64 175;
+    --a-900: 30 58 138;
+    --a-hover: 29 78 216;
+    --on-accent: 255 255 255;
+    --n-50: 248 250 252;
+    --n-100: 241 245 249;
+    --n-200: 226 232 240;
+    --n-300: 203 213 225;
+    --n-400: 148 163 184;
+    --n-500: 90 106 130;
+    --n-600: 71 85 105;
+    --n-700: 51 65 85;
+    --n-800: 30 41 59;
+    --n-900: 15 23 42;
+    --n-950: 2 6 23;
+    --w-50: 255 251 235;
+    --w-100: 254 243 199;
+    --w-300: 252 211 77;
+    --w-400: 251 191 36;
+    --w-500: 245 158 11;
+    --w-600: 217 119 6;
+    --w-700: 180 83 9;
+    --w-800: 146 64 14;
+    --w-900: 120 53 15;
+    --tint: 251 253 255;
+    --blob-1: 96 165 250;
+    --blob-2: 129 140 248;
+    --blob-3: 147 197 253;
+    --blob-4: 56 189 248;
+}
+
+/* ---------- Preset: SAGE & CREAM (CALM GREEN) ---------- */
+:root[data-theme="sage"] {
+    --a-50: 245 248 242;
+    --a-100: 230 238 223;
+    --a-200: 205 220 192;
+    --a-300: 174 199 155;
+    --a-400: 138 172 116;
+    --a-500: 107 143 85;
+    --a-600: 85 118 63;
+    --a-700: 67 93 51;
+    --a-800: 54 74 43;
+    --a-900: 40 55 32;
+    --a-hover: 67 93 51;
+    --on-accent: 255 255 255;
+    --n-50: 253 250 241;
+    --n-100: 248 241 222;
+    --n-200: 239 227 196;
+    --n-300: 220 205 165;
+    --n-400: 163 146 112;
+    --n-500: 117 102 74;
+    --n-600: 90 76 53;
+    --n-700: 79 66 48;
+    --n-800: 56 45 31;
+    --n-900: 42 32 20;
+    --n-950: 26 19 10;
+    --w-50: 255 241 230;
+    --w-100: 255 224 199;
+    --w-300: 245 184 138;
+    --w-400: 238 154 91;
+    --w-500: 229 127 55;
+    --w-600: 194 86 31;
+    --w-700: 156 63 18;
+    --w-800: 124 50 15;
+    --w-900: 94 39 14;
+    --tint: 253 252 244;
+    --blob-1: 138 172 116;
+    --blob-2: 232 192 79;
+    --blob-3: 174 199 155;
+    --blob-4: 205 220 192;
+}
+
+/* ---------- Preset: BURGUNDY & BLUSH (FORMAL, BOLD) ---------- */
+:root[data-theme="burgundy"] {
+    --a-50: 253 242 244;
+    --a-100: 251 228 232;
+    --a-200: 246 198 207;
+    --a-300: 238 154 171;
+    --a-400: 221 102 128;
+    --a-500: 196 61 94;
+    --a-600: 160 36 72;
+    --a-700: 130 28 58;
+    --a-800: 106 25 50;
+    --a-900: 79 18 38;
+    --a-hover: 130 28 58;
+    --on-accent: 255 255 255;
+    --n-50: 250 250 249;
+    --n-100: 245 245 244;
+    --n-200: 231 229 228;
+    --n-300: 214 211 209;
+    --n-400: 168 162 158;
+    --n-500: 107 101 96;
+    --n-600: 87 83 78;
+    --n-700: 68 64 60;
+    --n-800: 41 37 36;
+    --n-900: 28 25 23;
+    --n-950: 12 10 9;
+    --w-50: 255 251 235;
+    --w-100: 254 243 199;
+    --w-300: 252 211 77;
+    --w-400: 251 191 36;
+    --w-500: 245 158 11;
+    --w-600: 217 119 6;
+    --w-700: 180 83 9;
+    --w-800: 146 64 14;
+    --w-900: 120 53 15;
+    --tint: 255 251 251;
+    --blob-1: 221 102 128;
+    --blob-2: 238 154 171;
+    --blob-3: 245 158 11;
+    --blob-4: 196 61 94;
+}
+
+/* ---------- Preset: TEAL & SAND (FRESH, MODERN) ---------- */
+:root[data-theme="teal"] {
+    --a-50: 240 253 250;
+    --a-100: 204 251 241;
+    --a-200: 153 246 228;
+    --a-300: 94 234 212;
+    --a-400: 45 212 191;
+    --a-500: 13 148 136;
+    --a-600: 15 118 110;
+    --a-700: 17 94 89;
+    --a-800: 19 78 74;
+    --a-900: 15 61 58;
+    --a-hover: 17 94 89;
+    --on-accent: 255 255 255;
+    --n-50: 250 250 249;
+    --n-100: 245 245 244;
+    --n-200: 231 229 228;
+    --n-300: 214 211 209;
+    --n-400: 168 162 158;
+    --n-500: 107 101 96;
+    --n-600: 87 83 78;
+    --n-700: 68 64 60;
+    --n-800: 41 37 36;
+    --n-900: 28 25 23;
+    --n-950: 12 10 9;
+    --w-50: 255 251 235;
+    --w-100: 254 243 199;
+    --w-300: 252 211 77;
+    --w-400: 251 191 36;
+    --w-500: 245 158 11;
+    --w-600: 217 119 6;
+    --w-700: 180 83 9;
+    --w-800: 146 64 14;
+    --w-900: 120 53 15;
+    --tint: 255 253 248;
+    --blob-1: 45 212 191;
+    --blob-2: 232 192 79;
+    --blob-3: 94 234 212;
+    --blob-4: 242 210 122;
+}
+
+/* ---------- Preset: IVORY & GOLD (DEFAULT) ---------- */
+:root[data-theme="gold"] {
+    --a-50: 255 250 235;
+    --a-100: 252 240 203;
+    --a-200: 248 227 166;
+    --a-300: 242 210 122;
+    --a-400: 232 192 79;
+    --a-500: 217 169 33;
+    --a-600: 201 151 28;
+    --a-700: 143 98 9;
+    --a-800: 110 74 8;
+    --a-900: 77 52 6;
+    --a-hover: 217 169 33;
+    --on-accent: 42 28 8;
+    --n-50: 253 250 241;
+    --n-100: 248 241 222;
+    --n-200: 239 227 196;
+    --n-300: 220 205 165;
+    --n-400: 163 146 112;
+    --n-500: 117 102 74;
+    --n-600: 90 76 53;
+    --n-700: 79 66 48;
+    --n-800: 56 45 31;
+    --n-900: 42 32 20;
+    --n-950: 26 19 10;
+    --w-50: 255 241 230;
+    --w-100: 255 224 199;
+    --w-300: 245 184 138;
+    --w-400: 238 154 91;
+    --w-500: 229 127 55;
+    --w-600: 194 86 31;
+    --w-700: 156 63 18;
+    --w-800: 124 50 15;
+    --w-900: 94 39 14;
+    --tint: 255 252 243;
+    --blob-1: 232 192 79;
+    --blob-2: 238 154 91;
+    --blob-3: 242 210 122;
+    --blob-4: 229 127 55;
+}
+
+/* ---------- Backdrop: soft colour glow behind the glass ---------- */
+body {
+    background-image:
+        radial-gradient(60rem 40rem at 8% 6%, rgb(var(--blob-1) / 0.34), transparent 60%),
+        radial-gradient(55rem 38rem at 95% 12%, rgb(var(--blob-2) / 0.24), transparent 60%),
+        radial-gradient(60rem 45rem at 80% 96%, rgb(var(--blob-3) / 0.26), transparent 60%),
+        radial-gradient(45rem 35rem at 5% 90%, rgb(var(--blob-4) / 0.20), transparent 60%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+body ::selection {
+    background-color: rgb(var(--a-400) / 0.55) !important;
+    color: rgb(var(--n-900)) !important;
+}
+
+/* ---------- Cards (every white panel, incl. camera card, popup) ---------- */
+body main .bg-white:not(.pointer-events-none):not(input),
+body #update-modal .bg-white {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-color: var(--glass-border) !important;
+    box-shadow: var(--glass-shadow), var(--glass-edge) !important;
+}
+
+body main .bg-white.rounded-2xl,
+body #update-modal .bg-white.rounded-2xl {
+    border-radius: 1.5rem;
+}
+
+body #update-modal .bg-white {
+    background-color: var(--glass-bg-strong);
+}
+
+body main .border-b.border-slate-200,
+body main .border-t.border-slate-200 {
+    border-color: rgb(var(--a-300) / 0.35);
+}
+
+/* ---------- Header + footer ---------- */
+header.bg-slate-900 {
+    background-color: var(--glass-dark);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border-bottom-color: var(--glass-dark-border);
+    box-shadow: 0 6px 24px rgb(var(--n-900) / 0.28);
+}
+
+header .bg-gradient-to-tr {
+    box-shadow: 0 4px 14px rgb(var(--a-500) / 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+header .bg-slate-800\/90 {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+}
+
+footer.bg-white {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-top-color: var(--glass-border);
+}
+
+/* ---------- Step bar (1-2-3-4). app.js swaps the colour classes, we style by them ---------- */
+body main .step-nav-item {
+    border-radius: 1rem;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    transition: box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+body main .step-nav-item.bg-white {
+    background-color: var(--glass-bg);
+    border-color: var(--glass-border) !important;
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge) !important;
+}
+
+/* current step: accent-tinted glass with glow (text colour follows the accent's "on" colour) */
+body main .step-nav-item.bg-cyan-600 {
+    background-color: rgb(var(--a-600) / 0.80);
+    border-color: rgb(var(--a-200) / 0.7) !important;
+    box-shadow: 0 8px 24px rgb(var(--a-500) / 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+body main .step-nav-item.bg-cyan-600 .step-label-main {
+    color: rgb(var(--on-accent));
+}
+
+body main .step-nav-item.bg-cyan-600 .step-label-sub {
+    color: rgb(var(--on-accent) / 0.72);
+}
+
+/* finished step: emerald glass (success stays green in every palette) */
+body main .step-nav-item.bg-emerald-600 {
+    background-color: rgba(5, 150, 105, 0.80);
+    border-color: rgba(167, 243, 208, 0.7) !important;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+body main .step-nav-item .step-num {
+    border-radius: 0.75rem;
+}
+
+body main .step-nav-item .step-num.bg-slate-200 {
+    background-color: rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+body main .step-nav-item .step-num.bg-white {
+    background-color: rgba(255, 255, 255, 0.94);
+}
+
+body main .step-nav-item .step-num.bg-emerald-900 {
+    background-color: rgba(6, 78, 59, 0.75);
+}
+
+/* ---------- Form fields: frosted ---------- */
+body main input[type="text"],
+body main input[type="tel"],
+body main input[type="email"],
+body main select {
+    background-color: rgb(var(--tint) / 0.55);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    border-radius: 0.9rem;
+    box-shadow: 0 2px 10px rgb(var(--n-900) / 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    transition: box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+body main input[type="text"]:focus,
+body main input[type="tel"]:focus,
+body main input[type="email"]:focus,
+body main select:focus {
+    background-color: rgb(var(--tint) / 0.85);
+    border-color: rgb(var(--a-600) / 0.85) !important;
+    box-shadow: 0 0 0 3px rgb(var(--a-500) / 0.28), 0 4px 16px rgb(var(--a-500) / 0.18) !important;
+}
+
+body main input:disabled,
+body main select:disabled,
+body main input[readonly] {
+    background-color: rgb(var(--tint) / 0.3);
+}
+
+/* ---------- Consent checkbox: glass box, accent when ticked ---------- */
+body main input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+    border-radius: 0.4rem;
+    background-color: #ffffff;
+    border: 2px solid rgb(var(--a-600)) !important;
+    box-shadow: 0 1px 4px rgb(var(--n-900) / 0.18) !important;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+body main input[type="checkbox"]:hover {
+    border-color: rgb(var(--a-700)) !important;
+    box-shadow: 0 0 0 3px rgb(var(--a-500) / 0.2) !important;
+}
+
+body main input[type="checkbox"]:checked {
+    background-color: rgb(var(--a-600));
+    border-color: rgb(var(--a-700)) !important;
+    box-shadow: 0 0 10px rgb(var(--a-500) / 0.55) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+    background-size: 80% 80%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+body main input[type="checkbox"]:focus-visible {
+    outline: 2px solid rgb(var(--a-600) / 0.7);
+    outline-offset: 2px;
+}
+
+/* ---------- Buttons: tinted glass ---------- */
+body button {
+    border-color: rgba(255, 255, 255, 0.55) !important;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    transition: box-shadow 0.2s ease, background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+/* primary accent button (the start button swaps accent <-> warning via app.js, both are covered) */
+body button.bg-cyan-600 {
+    background-color: rgb(var(--a-600) / 0.82);
+    color: rgb(var(--on-accent));
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 58%);
+    box-shadow: 0 8px 22px rgb(var(--a-500) / 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+
+body button.bg-cyan-600:hover:not(:disabled) {
+    background-color: rgb(var(--a-hover) / 0.96);
+}
+
+body button.bg-emerald-600 {
+    background-color: rgba(5, 150, 105, 0.86);
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 58%);
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+body button.bg-amber-600 {
+    background-color: rgb(var(--w-600) / 0.9);
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 58%);
+    box-shadow: 0 8px 22px rgb(var(--w-500) / 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+/* neutral buttons (Back, Retake Photos, Cancel) */
+body button.bg-slate-200 {
+    background-color: rgb(var(--tint) / 0.6);
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge) !important;
+}
+
+body button.bg-slate-200:hover {
+    background-color: rgb(var(--tint) / 0.85);
+}
+
+/* dark buttons (Download Receipt, Retake inside the camera) */
+body button.bg-slate-800 {
+    background-color: rgb(var(--n-800) / 0.88);
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 6px 18px rgb(var(--n-900) / 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+body button.bg-slate-800:hover {
+    background-color: rgb(var(--n-900) / 0.96);
+}
+
+body #camera-done-overlay button.bg-slate-800 {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+body #camera-done-overlay button.bg-slate-800:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+body button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+body button:active:not(:disabled) {
+    transform: translateY(1px);
+    filter: brightness(0.95);
+}
+
+body button:disabled {
+    box-shadow: none !important;
+    transform: none;
+}
+
+body button:focus-visible {
+    outline: 2px solid rgb(var(--a-600) / 0.75);
+    outline-offset: 3px;
+}
+
+/* ---------- Accent text: icons / links on light glass need the darker accent shade ---------- */
+body .text-cyan-600 {
+    color: rgb(var(--a-700));
+}
+
+/* ---------- Pills / badges ---------- */
+body main span.bg-cyan-100.rounded-full {
+    background-color: rgb(var(--a-100) / 0.7);
+    border-color: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+}
+
+body main #captured-ratio {
+    background-color: rgb(var(--tint) / 0.65);
+    border-color: rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- Info panels (review summary, receipt box) ---------- */
+body main .bg-slate-50.rounded-xl,
+body main .bg-slate-50.rounded-2xl {
+    background-color: var(--glass-bg-soft);
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    box-shadow: var(--glass-edge);
+}
+
+body main .bg-cyan-50.rounded-xl {
+    background-color: rgb(var(--a-100) / 0.5);
+    border-color: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+}
+
+body main #prn-registered-banner {
+    background-color: rgb(var(--w-100) / 0.65);
+    border-color: rgb(var(--w-400) / 0.75);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+}
+
+body main .rounded-full.border-emerald-500 {
+    background-color: rgba(209, 250, 229, 0.65);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- Camera frame + current-pose bar ---------- */
+@media (min-width: 640px) {
+    body main .bg-slate-900.border-slate-800.overflow-hidden {
+        border-color: rgba(255, 255, 255, 0.8);
+        box-shadow: 0 10px 30px rgb(var(--n-900) / 0.28);
+    }
+}
+
+body main .bg-slate-900.rounded-xl {
+    background-color: var(--glass-dark);
+    border-color: var(--glass-dark-border);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 8px 24px rgb(var(--n-900) / 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* face-guide oval: accent dashes (turns green when matched, as before) */
+body .oval-overlay:not(.matched-pose) {
+    border-color: rgb(var(--a-400));
+}
+
+/* more than one face in the frame: red oval */
+body .oval-overlay.multi-face {
+    border-style: solid;
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.75);
+}
+
+/* lighting / visibility problem (capture paused): amber oval */
+body .oval-overlay.quality-warn {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.6);
+}
+
+/* ---------- Pose list (built by app.js; state is in its classes) ---------- */
+body #pose-list-container>div {
+    background-color: rgb(var(--tint) / 0.45);
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    border-radius: 0.9rem;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    box-shadow: var(--glass-edge) !important;
+}
+
+body #pose-list-container>div:hover {
+    background-color: rgb(var(--tint) / 0.7);
+}
+
+body #pose-list-container>div.border-cyan-600 {
+    background-color: rgb(var(--a-100) / 0.7);
+    border-color: rgb(var(--a-600) / 0.85) !important;
+    box-shadow: 0 0 0 3px rgb(var(--a-500) / 0.22), 0 6px 18px rgb(var(--a-500) / 0.26) !important;
+}
+
+body #pose-list-container>div.bg-emerald-50 {
+    background-color: rgba(209, 250, 229, 0.6);
+    border-color: rgba(110, 231, 183, 0.8) !important;
+}
+
+body #pose-list-container .bg-slate-200 {
+    background-color: rgba(255, 255, 255, 0.65);
+}
+
+body #pose-list-container .bg-cyan-600 {
+    color: rgb(var(--on-accent));
+}
+
+body #pose-list-container span.rounded {
+    background-color: rgba(209, 250, 229, 0.7);
+}
+
+/* ---------- Thumbnails + verification photos ---------- */
+body #thumbnail-tray>div {
+    background-color: rgb(var(--tint) / 0.45);
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge) !important;
+}
+
+body #thumbnail-tray>div:hover {
+    border-color: rgb(var(--a-600) / 0.85) !important;
+}
+
+body #verification-grid>div {
+    background-color: rgb(var(--tint) / 0.45);
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge) !important;
+}
+
+/* ---------- Upload progress bar ---------- */
+body #upload-progress-container .bg-slate-200 {
+    background-color: rgb(var(--tint) / 0.55);
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 3px rgb(var(--n-900) / 0.14);
+}
+
+body #upload-progress-bar {
+    box-shadow: 0 0 12px rgb(var(--a-500) / 0.6);
+}
+
+/* ---------- Toast ---------- */
+body>div.fixed.transform {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 1rem;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    opacity: 0.95;
+    box-shadow: 0 10px 30px rgb(var(--n-900) / 0.32) !important;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar-track {
+    background: rgb(var(--tint) / 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgb(var(--n-400) / 0.7);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--a-600));
+}
+
+/* ---------- Fallback: browsers without backdrop-filter get more opaque glass ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
+    body main .bg-white:not(.pointer-events-none):not(input),
+    body #update-modal .bg-white,
+    footer.bg-white {
+        background-color: rgb(var(--tint) / 0.92);
+    }
+
+    header.bg-slate-900 {
+        background-color: rgb(var(--n-900) / 0.96);
+    }
+}
+
+/* ---------- Phones: lighter blur so scrolling stays smooth ---------- */
+@media (max-width: 640px) {
+    :root {
+        --glass-blur: blur(12px) saturate(150%);
+    }
+}
+/* ---------- Preset: WHITE, PURPLE & SILVER (matches the sign-in page) ---------- */
+:root[data-theme="violet"] {
+    --a-50: 246 242 253;
+    --a-100: 237 228 251;
+    --a-200: 218 200 246;
+    --a-300: 192 162 238;
+    --a-400: 158 112 224;
+    --a-500: 130 76 208;
+    --a-600: 109 50 196;
+    --a-700: 85 34 156;
+    --a-800: 63 22 119;
+    --a-900: 42 14 79;
+    --a-hover: 85 34 156;
+    --on-accent: 255 255 255;
+    --n-50: 248 248 252;
+    --n-100: 240 242 249;
+    --n-200: 227 232 245;
+    --n-300: 199 208 232;
+    --n-400: 146 158 192;
+    --n-500: 102 90 122;
+    --n-600: 84 72 108;
+    --n-700: 66 50 96;
+    --n-800: 48 30 80;
+    --n-900: 34 20 58;
+    --n-950: 24 10 46;
+    --tint: 255 255 255;
+    --blob-1: 174 191 224;
+    --blob-2: 130 76 208;
+    --blob-3: 227 236 255;
+    --blob-4: 174 191 224;
+    --glass-bg: rgb(255 255 255 / 0.82);
+    --glass-border: rgb(174 191 224 / 0.6);
+}
+
+[data-theme="violet"] body header {
+    background: linear-gradient(135deg, #2a0e4f, #3f1677 56%, #55229c) !important;
+    border-bottom: 3px solid #aebfe0 !important;
+}
+[data-theme="violet"] :is(h1, h2) { font-family: 'Playfair Display', Georgia, serif; color: #2a0e4f; }
+[data-theme="violet"] #app-version-badge,
+[data-theme="violet"] #btn-signout {
+    background: linear-gradient(110deg, #9fb0d6, #eef4ff 30%, #a9bbe0 50%, #fff 65%, #9fb0d6);
+    color: #2a0e4f !important;
+    border-color: #fff !important;
+}
+
+/* Warning / already-registered colour: gold #EFBF04 */
+:root[data-theme="violet"] {
+    --w-50: 254 249 230;
+    --w-100: 252 242 205;
+    --w-300: 244 210 72;
+    --w-400: 239 191 4;
+    --w-500: 239 191 4;
+    --w-600: 239 191 4;
+    --w-700: 143 114 2;
+    --w-800: 110 88 2;
+    --w-900: 78 62 2;
+}
+/* dark text stays readable on gold */
+[data-theme="violet"] .bg-amber-600 { color: #2a0e4f !important; }

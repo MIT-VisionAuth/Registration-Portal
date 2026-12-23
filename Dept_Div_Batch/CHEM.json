@@ -1,0 +1,41 @@
+{
+  "code": "CHEM",
+  "name": "Chemical Engineering",
+  "years": {
+    "FY": {
+      "label": "1st Year (2026-2030)",
+      "divisions": {
+        "CH1": [
+          "CH11",
+          "CH12"
+        ]
+      }
+    },
+    "SY": {
+      "label": "2nd Year (2025-2029)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    "TY": {
+      "label": "3rd Year (2024-2028)",
+      "divisions": {
+        "CHA1": [
+          "CHA1"
+        ]
+      }
+    },
+    "Final Year": {
+      "label": "4th Year (2023-2027)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2"
+        ]
+      }
+    }
+  }
+}

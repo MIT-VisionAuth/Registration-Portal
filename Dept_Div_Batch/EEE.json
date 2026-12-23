@@ -1,0 +1,43 @@
+{
+  "code": "EEE",
+  "name": "Electrical & Electronics Engineering",
+  "years": {
+    "FY": {
+      "label": "1st Year (2026-2030)",
+      "divisions": {
+        "EE1": [
+          "EE11",
+          "EE12",
+          "EE13"
+        ]
+      }
+    },
+    "SY": {
+      "label": "2nd Year (2025-2029)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      }
+    },
+    "TY": {
+      "label": "3rd Year (2024-2028)",
+      "divisions": {
+        "EEA1": [
+          "EEA1"
+        ]
+      }
+    },
+    "Final Year": {
+      "label": "4th Year (2023-2027)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2"
+        ]
+      }
+    }
+  }
+}

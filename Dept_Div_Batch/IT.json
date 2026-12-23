@@ -1,0 +1,66 @@
+{
+  "code": "IT",
+  "name": "Information Technology",
+  "years": {
+    "FY": {
+      "label": "1st Year (2026-2030)",
+      "divisions": {
+        "IT1": [
+          "IT11",
+          "IT12",
+          "IT13"
+        ],
+        "IT2": [
+          "IT21",
+          "IT22",
+          "IT23"
+        ],
+        "IT3": [
+          "IT31",
+          "IT32",
+          "IT33"
+        ]
+      }
+    },
+    "SY": {
+      "label": "2nd Year (2025-2029)",
+      "divisions": {
+        "IT1": [
+          "IT11",
+          "IT12",
+          "IT13"
+        ],
+        "IT2": [
+          "IT21",
+          "IT22",
+          "IT23"
+        ],
+        "IT3": [
+          "IT31",
+          "IT32",
+          "IT33"
+        ]
+      }
+    },
+    "TY": {
+      "label": "3rd Year (2024-2028)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ]
+      }
+    },
+    "Final Year": {
+      "label": "4th Year (2023-2027)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2"
+        ]
+      }
+    }
+  }
+}

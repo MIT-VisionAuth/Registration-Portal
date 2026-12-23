@@ -1,0 +1,56 @@
+{
+  "code": "EnTC",
+  "name": "Electronics & Telecommunication Engineering",
+  "years": {
+    "FY": {
+      "label": "1st Year (2026-2030)",
+      "divisions": {
+        "EC1": [
+          "EC11",
+          "EC12",
+          "EC13"
+        ],
+        "EC2": [
+          "EC21",
+          "EC22",
+          "EC23"
+        ]
+      }
+    },
+    "SY": {
+      "label": "2nd Year (2025-2029)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "B": [
+          "B1",
+          "B2",
+          "B3"
+        ]
+      }
+    },
+    "TY": {
+      "label": "3rd Year (2024-2028)",
+      "divisions": {
+        "ECA": [
+          "ECA1"
+        ],
+        "ECB": [
+          "ECB1"
+        ]
+      }
+    },
+    "Final Year": {
+      "label": "4th Year (2023-2027)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2"
+        ]
+      }
+    }
+  }
+}

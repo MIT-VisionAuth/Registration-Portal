@@ -1,0 +1,61 @@
+{
+  "code": "CSE(AIML)",
+  "name": "Computer Science & Engineering (AI ML)",
+  "years": {
+    "FY": {
+      "label": "1st Year (2026-2030)",
+      "divisions": {
+        "AL1": [
+          "A11",
+          "A12",
+          "A13"
+        ],
+        "AL2": [
+          "A21",
+          "A22",
+          "A23"
+        ],
+        "AL3": [
+          "A31",
+          "A32",
+          "A33"
+        ],
+        "AL4": [
+          "A41",
+          "A42",
+          "A43"
+        ]
+      }
+    },
+    "SY": {
+      "label": "2nd Year (2025-2029)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "B": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "C": [
+          "C1",
+          "C2",
+          "C3"
+        ]
+      }
+    },
+    "TY": {
+      "label": "3rd Year (2024-2028)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      }
+    }
+  }
+}

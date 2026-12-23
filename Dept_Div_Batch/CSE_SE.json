@@ -1,0 +1,61 @@
+{
+  "code": "CSE(SE)",
+  "name": "Computer Science & Engineering (Software Engineering)",
+  "years": {
+    "FY": {
+      "label": "1st Year (2026-2030)",
+      "divisions": {
+        "SE1": [
+          "S11",
+          "S12",
+          "S13"
+        ],
+        "SE2": [
+          "S21",
+          "S22",
+          "S23"
+        ],
+        "SE3": [
+          "S31",
+          "S32",
+          "S33"
+        ]
+      }
+    },
+    "SY": {
+      "label": "2nd Year (2025-2029)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "B": [
+          "B1",
+          "B2",
+          "B3"
+        ]
+      }
+    },
+    "TY": {
+      "label": "3rd Year (2024-2028)",
+      "divisions": {
+        "SEA1": [
+          "SEA1"
+        ],
+        "SEA2": [
+          "SEA2"
+        ]
+      }
+    },
+    "Final Year": {
+      "label": "4th Year (2023-2027)",
+      "divisions": {
+        "A": [
+          "A1",
+          "A2"
+        ]
+      }
+    }
+  }
+}
