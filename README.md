@@ -73,4 +73,4 @@ The portal automatically validates institutional student metadata, compresses bi
 
 ## 📄 License & Academic Copyright
 
-© 2026 **MIT Academy of Engineering (MIT AoE)**. All rights reserved. Built exclusively for academic research and evaluation of smart institutional attendance systems."# Registration-Portal" 
+© 2026 **MIT Academy of Engineering (MIT AoE)**. All rights reserved. Built exclusively for academic research and evaluation of smart institutional attendance systems.
