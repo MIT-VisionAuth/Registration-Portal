@@ -138,10 +138,8 @@ async function loadExternalConfig() {
 
     // Create the Supabase client. Only the publishable key is used here; the database is protected by RLS.
     if (isValidEndpointUrl(APP_CONFIG.supabaseUrl) && APP_CONFIG.supabaseKey && window.supabase) {
-        sb = window.supabase.createClient(APP_CONFIG.supabaseUrl, APP_CONFIG.supabaseKey, {
-            // Data calls stay anonymous (same database rules as before); login is handled by portal-auth.js
-            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'va-data' }
-        });
+        // Uses the sign-in session, so data and photo uploads run as the signed-in student.
+        sb = window.supabase.createClient(APP_CONFIG.supabaseUrl, APP_CONFIG.supabaseKey);
     } else {
         console.error('Supabase is not configured: check supabaseUrl / supabaseKey in config.json and the supabase-js script tag in index.html.');
         showToast("Setup problem: Supabase link missing. Check config.json is uploaded next to index.html.", 9000);
@@ -613,7 +611,11 @@ async function runPrnCheck(prn) {
             // The PRN was edited while the lookup was running: ignore this reply.
             if (token !== prnCheckToken) return;
 
-            if (data === true) {
+            // Saved details but fewer than 8 photos: let the student finish.
+            const own = data === true ? await sb.from('student_photos').select('angle_no').eq('prn', prn) : null;
+            const unfinished = !!own && !own.error && own.data.length < 8;
+
+            if (data === true && !unfinished) {
                 setRegisteredState(true);
                 showToast(APP_CONFIG.allowUpdates
                     ? "⚠️ This PRN is already registered. You can update your photos."
@@ -1647,7 +1649,9 @@ async function submitDataset() {
         const years = info.isDSY ? APP_CONFIG.courseDurationYears - 1 : APP_CONFIG.courseDurationYears;
         const ayBatch = `${info.admissionYear}-${String((info.admissionYear + years) % 100).padStart(2, '0')}`;
 
-        const { error: dbErr } = await sb.rpc('register_student', {
+        const saved = await sb.from('students').select('prn').eq('prn', studentData.prn).maybeSingle();
+        if (saved.error) throw new Error(friendlyDbError(saved.error));
+        const { error: dbErr } = saved.data ? {} : await sb.rpc('register_student', {
             p_prn: studentData.prn,
             p_full_name: studentData.fullName,
             p_mobile_no: studentData.phone,

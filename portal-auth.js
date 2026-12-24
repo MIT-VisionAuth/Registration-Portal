@@ -7,7 +7,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     await configReadyPromise;
     const cfg = await (await fetch('./config.json', { cache: 'no-store' })).json();
     loginUrl = cfg.loginUrl || loginUrl;
-    const auth = window.supabase.createClient(APP_CONFIG.supabaseUrl, APP_CONFIG.supabaseKey).auth;
+    const auth = sb.auth; // the same client app.js uses for data and uploads
     const { data, error } = await auth.getUser(); // checked with the server
     if (error || !data.user) return toLogin();
 
