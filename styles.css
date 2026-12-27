@@ -842,6 +842,7 @@ body>div.fixed.transform {
         --glass-blur: blur(12px) saturate(150%);
     }
 }
+
 /* ---------- Preset: WHITE, PURPLE & SILVER (matches the sign-in page) ---------- */
 :root[data-theme="violet"] {
     --a-50: 246 242 253;
@@ -880,7 +881,12 @@ body>div.fixed.transform {
     background: linear-gradient(135deg, #2a0e4f, #3f1677 56%, #55229c) !important;
     border-bottom: 3px solid #aebfe0 !important;
 }
-[data-theme="violet"] :is(h1, h2) { font-family: 'Playfair Display', Georgia, serif; color: #2a0e4f; }
+
+[data-theme="violet"] :is(h1, h2) {
+    font-family: 'Playfair Display', Georgia, serif;
+    color: #2a0e4f;
+}
+
 [data-theme="violet"] #app-version-badge,
 [data-theme="violet"] #btn-signout {
     background: linear-gradient(110deg, #9fb0d6, #eef4ff 30%, #a9bbe0 50%, #fff 65%, #9fb0d6);
@@ -900,5 +906,8 @@ body>div.fixed.transform {
     --w-800: 110 88 2;
     --w-900: 78 62 2;
 }
+
 /* dark text stays readable on gold */
-[data-theme="violet"] .bg-amber-600 { color: #2a0e4f !important; }
+[data-theme="violet"] .bg-amber-600 {
+    color: #2a0e4f !important;
+}
