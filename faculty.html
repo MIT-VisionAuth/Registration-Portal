@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>MIT-VisionAuth: Faculty registration</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #f6f6f9; font-family: system-ui, sans-serif; color: #2a0e4f; padding: 16px; }
+    main { max-width: 680px; margin: 0 auto; background: #fff; border: 2px solid #aebfe0; border-radius: 20px; padding: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { font-size: 1.35rem; margin: 0; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+    label { display: grid; gap: 6px; font-size: .85rem; font-weight: 700; }
+    input, select { width: 100%; padding: 11px 12px; border: 1px solid #aebfe0; border-radius: 10px; font: inherit; }
+    input[readonly] { background: #eef0f6; }
+    .wide { grid-column: 1 / -1; }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+    .check input { width: auto; margin-top: 3px; }
+    button { padding: 11px 18px; border: 0; border-radius: 10px; background: #4b1d8f; color: #fff; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    .plain { background: #eef0f6; color: #2a0e4f; }
+    #notice { margin-top: 16px; padding: 12px; border-radius: 10px; background: #fff6d6; border: 1px solid #EFBF04; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Faculty registration</h1>
+      <button type="button" class="plain" id="signout">Sign out</button>
+    </header>
+    <p id="notice" role="status">Loading…</p>
+    <button type="button" class="plain" id="resend" hidden>Send verification link again</button>
+
+    <form id="facultyForm" hidden>
+      <label>Title
+        <select id="title" required>
+          <option value="">Select</option>
+          <option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Dr.</option><option>Prof.</option>
+        </select>
+      </label>
+      <label>Full name
+        <input id="name" required maxlength="100" autocomplete="name">
+      </label>
+      <label>Mobile number
+        <input id="mobile" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" title="10-digit Indian mobile number" autocomplete="tel-national">
+      </label>
+      <label>Registration ID
+        <input id="regId" required maxlength="30" pattern="[A-Za-z0-9\/\-]{3,30}" title="3 to 30 letters, digits, / or -">
+      </label>
+      <label>College email ID
+        <input id="email" type="email" readonly>
+      </label>
+      <label>Department
+        <select id="dept" required>
+          <option value="">Select</option>
+          <option>CSE(AIML)</option><option>CSE(DS)</option><option>CSE(SE)</option><option>CSE</option><option>IT</option>
+          <option>EnTC</option><option>EEE</option><option>MECH</option><option>CIVIL</option><option>CHEM</option>
+        </select>
+      </label>
+      <label>Designation
+        <select id="designation" required>
+          <option value="">Select</option>
+          <option>Assistant Professor</option><option>Associate Professor</option><option>Professor</option>
+          <option>Head of Department</option><option>Lab Assistant</option><option>Visiting Faculty</option>
+        </select>
+      </label>
+      <label>Joining date
+        <input id="joined" type="date" required>
+      </label>
+      <label class="wide">Highest qualification (optional)
+        <input id="qualification" maxlength="100" placeholder="e.g. M.Tech (Computer Engineering)">
+      </label>
+      <label class="check wide">
+        <input type="checkbox" id="consent" required>
+        I agree that these details may be stored and used for the MIT AoE attendance system.
+      </label>
+      <button type="submit" class="wide">Submit registration</button>
+    </form>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="faculty.js"></script>
+</body>
+</html>

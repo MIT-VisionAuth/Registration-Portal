@@ -12,6 +12,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (error || !data.user) return toLogin();
 
     const signOut = async () => { await auth.signOut({ scope: 'local' }); toLogin(); };
+    // Faculty (non-PRN email) have their own form without face capture
+    if (!/^\d+@/.test(data.user.email)) return location.replace('faculty.html');
+
     document.getElementById('btn-signout').onclick = signOut;
     window.resetDatasetPortal = signOut; // "next student" must sign in as themselves
 
