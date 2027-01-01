@@ -1,0 +1,81 @@
+/* ---------- Buttons: tinted glass ---------- */
+body button {
+    border-color: rgba(255, 255, 255, 0.55) !important;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    transition: box-shadow 0.2s ease, background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+/* primary accent button (the start button swaps accent <-> warning via app.js, both are covered) */
+body button.bg-cyan-600 {
+    background-color: rgb(var(--a-600) / 0.82);
+    color: rgb(var(--on-accent));
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 58%);
+    box-shadow: 0 8px 22px rgb(var(--a-500) / 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+
+body button.bg-cyan-600:hover:not(:disabled) {
+    background-color: rgb(var(--a-hover) / 0.96);
+}
+
+body button.bg-emerald-600 {
+    background-color: rgba(5, 150, 105, 0.86);
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 58%);
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+body button.bg-amber-600 {
+    background-color: rgb(var(--w-600) / 0.9);
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 58%);
+    box-shadow: 0 8px 22px rgb(var(--w-500) / 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+/* neutral buttons (Back, Retake Photos, Cancel) */
+body button.bg-slate-200 {
+    background-color: rgb(var(--tint) / 0.6);
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge) !important;
+}
+
+body button.bg-slate-200:hover {
+    background-color: rgb(var(--tint) / 0.85);
+}
+
+/* dark buttons (Download Receipt, Retake inside the camera) */
+body button.bg-slate-800 {
+    background-color: rgb(var(--n-800) / 0.88);
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 6px 18px rgb(var(--n-900) / 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+body button.bg-slate-800:hover {
+    background-color: rgb(var(--n-900) / 0.96);
+}
+
+body #camera-done-overlay button.bg-slate-800 {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+body #camera-done-overlay button.bg-slate-800:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+body button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+body button:active:not(:disabled) {
+    transform: translateY(1px);
+    filter: brightness(0.95);
+}
+
+body button:disabled {
+    box-shadow: none !important;
+    transform: none;
+}
+
+body button:focus-visible {
+    outline: 2px solid rgb(var(--a-600) / 0.75);
+    outline-offset: 3px;
+}
+

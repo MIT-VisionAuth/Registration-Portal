@@ -1,0 +1,53 @@
+/* ---------- Step bar (1-2-3-4). app.js swaps the colour classes, we style by them ---------- */
+body main .step-nav-item {
+    border-radius: 1rem;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    transition: box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+body main .step-nav-item.bg-white {
+    background-color: var(--glass-bg);
+    border-color: var(--glass-border) !important;
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge) !important;
+}
+
+/* current step: accent-tinted glass with glow (text colour follows the accent's "on" colour) */
+body main .step-nav-item.bg-cyan-600 {
+    background-color: rgb(var(--a-600) / 0.80);
+    border-color: rgb(var(--a-200) / 0.7) !important;
+    box-shadow: 0 8px 24px rgb(var(--a-500) / 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+body main .step-nav-item.bg-cyan-600 .step-label-main {
+    color: rgb(var(--on-accent));
+}
+
+body main .step-nav-item.bg-cyan-600 .step-label-sub {
+    color: rgb(var(--on-accent) / 0.72);
+}
+
+/* finished step: emerald glass (success stays green in every palette) */
+body main .step-nav-item.bg-emerald-600 {
+    background-color: rgba(5, 150, 105, 0.80);
+    border-color: rgba(167, 243, 208, 0.7) !important;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+body main .step-nav-item .step-num {
+    border-radius: 0.75rem;
+}
+
+body main .step-nav-item .step-num.bg-slate-200 {
+    background-color: rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+body main .step-nav-item .step-num.bg-white {
+    background-color: rgba(255, 255, 255, 0.94);
+}
+
+body main .step-nav-item .step-num.bg-emerald-900 {
+    background-color: rgba(6, 78, 59, 0.75);
+}
+

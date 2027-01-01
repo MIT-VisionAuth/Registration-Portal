@@ -8,7 +8,7 @@
 
     <!-- ================================================================== -->
     <!-- SECURITY + LIBRARY LINKS (head) -->
-    <!-- The links below are library CDNs the browser needs BEFORE app.js runs, so they live here. -->
+    <!-- The links below are library CDNs the browser needs BEFORE js/ runs, so they live here. -->
     <!-- The Content-Security-Policy lists every host the page may load from / send data to. -->
     <!-- Backend URL, model URL and data files are NOT here: they are in config.json. -->
     <!-- If you ever change the backend host, add it to connect-src below as well. -->
@@ -19,43 +19,43 @@
 
     <!-- Tailwind CSS CDN (version pinned) -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script>
-        // Colours come from CSS variables in styles.css (see the THEME section there).
-        // Swap palette by adding data-theme="gold|navy|sage|burgundy|teal" to the <html> tag.
-        const themeColor = (name) => `rgb(var(--${name}) / <alpha-value>)`;
-        const themeScale = (prefix, steps) => Object.fromEntries(steps.map((s) => [s, themeColor(`${prefix}-${s}`)]));
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        navy: {
-                            800: '#0f172a',
-                            900: '#0b1329',
-                            950: '#040711'
-                        },
-                        cyan: themeScale('a', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]),
-                        blue: { 600: themeColor('a-700') },
-                        slate: themeScale('n', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]),
-                        amber: themeScale('w', [50, 100, 300, 400, 500, 600, 700, 800, 900])
-                    }
-                }
-            }
-        }
-    </script>
+    <script src="js/config/tailwind-config.js"></script>
 
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-    <!-- Supabase client (version pinned) - must load before app.js -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/palettes.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/step-bar.css">
+    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/buttons.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/theme-violet.css">
+    <!-- Supabase client (version pinned) - must load before js/ -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
-    <script src="app.js" defer></script>
-    <script src="portal-auth.js" defer></script>
-    <style id="auth-gate">body { visibility: hidden; }</style>
-    <script src="decorative/decorative.js" defer></script>
+    <script src="js/core/state.js" defer></script>
+    <script src="js/capture/poses.js" defer></script>
+    <script src="js/core/config-loader.js" defer></script>
+    <script src="js/core/ui-helpers.js" defer></script>
+    <script src="js/student/init.js" defer></script>
+    <script src="js/student/prn.js" defer></script>
+    <script src="js/student/dropdowns.js" defer></script>
+    <script src="js/student/form.js" defer></script>
+    <script src="js/capture/camera.js" defer></script>
+    <script src="js/capture/quality.js" defer></script>
+    <script src="js/capture/detection.js" defer></script>
+    <script src="js/capture/pose-match.js" defer></script>
+    <script src="js/capture/snapshot.js" defer></script>
+    <script src="js/capture/pose-ui.js" defer></script>
+    <script src="js/submit/review.js" defer></script>
+    <script src="js/submit/upload.js" defer></script>
+    <script src="js/submit/receipt.js" defer></script>
+    <script src="js/auth/portal-auth.js" defer></script>
+    <style id="auth-gate">body { visibility: hidden; }</style>  <!-- removed after the sign-in check -->
 
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- MediaPipe Face Mesh (version pinned; must match locateFile in app.js) -->
+    <!-- MediaPipe Face Mesh (version pinned; must match locateFile in js/) -->
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"
         crossorigin="anonymous"></script>
 </head>
@@ -99,7 +99,7 @@
     <!-- MAIN CONTAINER & WIZARD STEPS -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 flex-1 w-full flex flex-col">
 
-        <!-- ===== STEP BAR (the 1-2-3-4 boxes at the top; styled by renderStepNav in app.js) ===== -->
+        <!-- ===== STEP BAR (the 1-2-3-4 boxes at the top; styled by renderStepNav in js/) ===== -->
         <div class="mb-5 sm:mb-8">
             <div class="grid grid-cols-4 gap-2 sm:gap-5 relative">
                 <div id="step-nav-1"
@@ -151,7 +151,7 @@
         <!-- ================================================================== -->
         <!-- STEP 1 - STUDENT DATA FORM  (starts here) -->
         <!-- Name, contact number, PRN, locked email, department/year/division/batch, consent. -->
-        <!-- Logic: "STEP 1" section in app.js -->
+        <!-- Logic: "STEP 1" section in js/ -->
         <!-- ================================================================== -->
         <section id="step-section-1" class="step-content space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-8 shadow-xl">
@@ -328,7 +328,7 @@
         <!-- ================================================================== -->
         <!-- STEP 2 - FACE CAPTURE  (starts here) -->
         <!-- Camera window, pose hints, progress, pose list and thumbnails. -->
-        <!-- Logic: "STEP 2" section in app.js -->
+        <!-- Logic: "STEP 2" section in js/ -->
         <!-- ================================================================== -->
         <section id="step-section-2" class="step-content space-y-6 hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
@@ -357,7 +357,7 @@
 
                         <!-- Pose hint + AI status. Stacked on phones so neither one gets cut off. -->
                         <!-- Top status area: ONE row (direction arrow + status) and, only when needed, ONE small tip line under it.
-                             Logic: updatePoseUI + SECTION 2B in app.js -->
+                             Logic: updatePoseUI + SECTION 2B in js/ -->
                         <div
                             class="absolute top-2 sm:top-3 inset-x-2 sm:inset-x-3 flex flex-col items-center gap-1 z-20 pointer-events-none">
                             <div class="flex items-center gap-1.5 max-w-full">
@@ -511,7 +511,7 @@
         <!-- ================================================================== -->
         <!-- STEP 3 - VERIFY + SUBMIT  (starts here) -->
         <!-- Review the 8 photos, then submit. The submit button locks while uploading. -->
-        <!-- Logic: "STEP 3" section in app.js -->
+        <!-- Logic: "STEP 3" section in js/ -->
         <!-- ================================================================== -->
         <section id="step-section-3" class="step-content space-y-6 hidden">
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-8 shadow-xl space-y-5 sm:space-y-6">
@@ -580,7 +580,7 @@
         <!-- ================================================================== -->
         <!-- STEP 4 - SUBMISSION RECEIPT  (starts here) -->
         <!-- Success screen shown after the upload. -->
-        <!-- Logic: "STEP 4" section in app.js -->
+        <!-- Logic: "STEP 4" section in js/ -->
         <!-- ================================================================== -->
         <section id="step-section-4" class="step-content space-y-6 hidden">
             <div

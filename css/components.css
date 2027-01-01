@@ -1,0 +1,193 @@
+/* ---------- Accent text: icons / links on light glass need the darker accent shade ---------- */
+body .text-cyan-600 {
+    color: rgb(var(--a-700));
+}
+
+/* ---------- Pills / badges ---------- */
+body main span.bg-cyan-100.rounded-full {
+    background-color: rgb(var(--a-100) / 0.7);
+    border-color: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+}
+
+body main #captured-ratio {
+    background-color: rgb(var(--tint) / 0.65);
+    border-color: rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- Info panels (review summary, receipt box) ---------- */
+body main .bg-slate-50.rounded-xl,
+body main .bg-slate-50.rounded-2xl {
+    background-color: var(--glass-bg-soft);
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    box-shadow: var(--glass-edge);
+}
+
+body main .bg-cyan-50.rounded-xl {
+    background-color: rgb(var(--a-100) / 0.5);
+    border-color: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+}
+
+body main #prn-registered-banner {
+    background-color: rgb(var(--w-100) / 0.65);
+    border-color: rgb(var(--w-400) / 0.75);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+}
+
+body main .rounded-full.border-emerald-500 {
+    background-color: rgba(209, 250, 229, 0.65);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- Camera frame + current-pose bar ---------- */
+@media (min-width: 640px) {
+    body main .bg-slate-900.border-slate-800.overflow-hidden {
+        border-color: rgba(255, 255, 255, 0.8);
+        box-shadow: 0 10px 30px rgb(var(--n-900) / 0.28);
+    }
+}
+
+body main .bg-slate-900.rounded-xl {
+    background-color: var(--glass-dark);
+    border-color: var(--glass-dark-border);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 8px 24px rgb(var(--n-900) / 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* face-guide oval: accent dashes (turns green when matched, as before) */
+body .oval-overlay:not(.matched-pose) {
+    border-color: rgb(var(--a-400));
+}
+
+/* more than one face in the frame: red oval */
+body .oval-overlay.multi-face {
+    border-style: solid;
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.75);
+}
+
+/* lighting / visibility problem (capture paused): amber oval */
+body .oval-overlay.quality-warn {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.6);
+}
+
+/* ---------- Pose list (built by app.js; state is in its classes) ---------- */
+body #pose-list-container>div {
+    background-color: rgb(var(--tint) / 0.45);
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    border-radius: 0.9rem;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    box-shadow: var(--glass-edge) !important;
+}
+
+body #pose-list-container>div:hover {
+    background-color: rgb(var(--tint) / 0.7);
+}
+
+body #pose-list-container>div.border-cyan-600 {
+    background-color: rgb(var(--a-100) / 0.7);
+    border-color: rgb(var(--a-600) / 0.85) !important;
+    box-shadow: 0 0 0 3px rgb(var(--a-500) / 0.22), 0 6px 18px rgb(var(--a-500) / 0.26) !important;
+}
+
+body #pose-list-container>div.bg-emerald-50 {
+    background-color: rgba(209, 250, 229, 0.6);
+    border-color: rgba(110, 231, 183, 0.8) !important;
+}
+
+body #pose-list-container .bg-slate-200 {
+    background-color: rgba(255, 255, 255, 0.65);
+}
+
+body #pose-list-container .bg-cyan-600 {
+    color: rgb(var(--on-accent));
+}
+
+body #pose-list-container span.rounded {
+    background-color: rgba(209, 250, 229, 0.7);
+}
+
+/* ---------- Thumbnails + verification photos ---------- */
+body #thumbnail-tray>div {
+    background-color: rgb(var(--tint) / 0.45);
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge) !important;
+}
+
+body #thumbnail-tray>div:hover {
+    border-color: rgb(var(--a-600) / 0.85) !important;
+}
+
+body #verification-grid>div {
+    background-color: rgb(var(--tint) / 0.45);
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge) !important;
+}
+
+/* ---------- Upload progress bar ---------- */
+body #upload-progress-container .bg-slate-200 {
+    background-color: rgb(var(--tint) / 0.55);
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 3px rgb(var(--n-900) / 0.14);
+}
+
+body #upload-progress-bar {
+    box-shadow: 0 0 12px rgb(var(--a-500) / 0.6);
+}
+
+/* ---------- Toast ---------- */
+body>div.fixed.transform {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 1rem;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    opacity: 0.95;
+    box-shadow: 0 10px 30px rgb(var(--n-900) / 0.32) !important;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar-track {
+    background: rgb(var(--tint) / 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgb(var(--n-400) / 0.7);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--a-600));
+}
+
+/* ---------- Fallback: browsers without backdrop-filter get more opaque glass ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
+    body main .bg-white:not(.pointer-events-none):not(input),
+    body #update-modal .bg-white,
+    footer.bg-white {
+        background-color: rgb(var(--tint) / 0.92);
+    }
+
+    header.bg-slate-900 {
+        background-color: rgb(var(--n-900) / 0.96);
+    }
+}
+
+/* ---------- Phones: lighter blur so scrolling stays smooth ---------- */
+@media (max-width: 640px) {
+    :root {
+        --glass-blur: blur(12px) saturate(150%);
+    }
+}
+

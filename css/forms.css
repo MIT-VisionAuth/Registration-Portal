@@ -1,0 +1,66 @@
+/* ---------- Form fields: frosted ---------- */
+body main input[type="text"],
+body main input[type="tel"],
+body main input[type="email"],
+body main input[type="date"],
+body main select {
+    background-color: rgb(var(--tint) / 0.55);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    border-radius: 0.9rem;
+    box-shadow: 0 2px 10px rgb(var(--n-900) / 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    transition: box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+body main input[type="text"]:focus,
+body main input[type="tel"]:focus,
+body main input[type="email"]:focus,
+body main input[type="date"]:focus,
+body main select:focus {
+    background-color: rgb(var(--tint) / 0.85);
+    border-color: rgb(var(--a-600) / 0.85) !important;
+    box-shadow: 0 0 0 3px rgb(var(--a-500) / 0.28), 0 4px 16px rgb(var(--a-500) / 0.18) !important;
+}
+
+body main input:disabled,
+body main select:disabled,
+body main input[readonly] {
+    background-color: rgb(var(--tint) / 0.3);
+}
+
+/* ---------- Consent checkbox: glass box, accent when ticked ---------- */
+body main input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+    border-radius: 0.4rem;
+    background-color: #ffffff;
+    border: 2px solid rgb(var(--a-600)) !important;
+    box-shadow: 0 1px 4px rgb(var(--n-900) / 0.18) !important;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+body main input[type="checkbox"]:hover {
+    border-color: rgb(var(--a-700)) !important;
+    box-shadow: 0 0 0 3px rgb(var(--a-500) / 0.2) !important;
+}
+
+body main input[type="checkbox"]:checked {
+    background-color: rgb(var(--a-600));
+    border-color: rgb(var(--a-700)) !important;
+    box-shadow: 0 0 10px rgb(var(--a-500) / 0.55) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+    background-size: 80% 80%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+body main input[type="checkbox"]:focus-visible {
+    outline: 2px solid rgb(var(--a-600) / 0.7);
+    outline-offset: 2px;
+}
+

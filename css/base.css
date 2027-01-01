@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+
+/* ===== SHARED: page size + fonts (all steps) =====
+   Everything in the page is sized in rem, so raising the root size enlarges the whole layout
+   (text, buttons, spacing and the max content width) on big desktop screens. */
+html {
+    font-size: 16px;
+}
+
+@media (min-width: 1280px) {
+    html {
+        font-size: 18px;
+    }
+}
+
+@media (min-width: 1700px) {
+    html {
+        font-size: 20px;
+    }
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9375rem;
+}
+
+.code-font {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* ===== STEP 2 (face capture): oval face guide ===== */
+/* Vertical Face Framing Oval Guide */
+.oval-overlay {
+    box-shadow: none;
+    border: 4px dashed #6d32c4;
+    border-radius: 50%;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, border-style 0.25s ease;
+}
+
+.oval-overlay.matched-pose {
+    border-style: solid;
+    border-color: #059669;
+    box-shadow: 0 0 35px rgba(16, 185, 129, 0.8);
+}
+
+/* ===== SHARED: scrollbar ===== */
+/* Custom Scrollbar Styles */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #e2e8f0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #6d32c4;
+}
+
+/* ===== STEP 2 (face capture): shutter flash + pose arrow animation ===== */
+/* Camera Flash and HUD Animations */
+@keyframes flashEffect {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.shutter-flash {
+    animation: flashEffect 0.35s ease-out forwards;
+}
+
+@keyframes pulseArrow {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+.arrow-indicator {
+    animation: pulseArrow 1s infinite ease-in-out;
+}
+
+/* ===== SHARED: mobile safety =====
+   Mobile safety: never allow sideways scrolling, and keep long words inside their boxes */
+body {
+    overflow-x: hidden;
+}
+
+@media (max-width: 480px) {
+    body {
+        font-size: 14px;
+    }
+}
+
+
+
+/* the hidden attribute must win over Tailwind display classes (faculty form) */
+[hidden] {
+    display: none !important;
+}

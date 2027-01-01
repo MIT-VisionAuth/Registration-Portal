@@ -11,7 +11,7 @@
     if (error || !data.user) return location.replace(loginUrl);
     const user = data.user;
 
-    $('signout').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); location.replace(loginUrl); };
+    $('btn-signout').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); location.replace(loginUrl); };
 
     // PRN emails belong to students
     if (/^\d+@/.test(user.email)) return location.replace('./');

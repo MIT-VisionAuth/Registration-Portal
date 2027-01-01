@@ -1,0 +1,68 @@
+/* ---------- Backdrop: soft colour glow behind the glass ---------- */
+body {
+    background-image:
+        radial-gradient(60rem 40rem at 8% 6%, rgb(var(--blob-1) / 0.34), transparent 60%),
+        radial-gradient(55rem 38rem at 95% 12%, rgb(var(--blob-2) / 0.24), transparent 60%),
+        radial-gradient(60rem 45rem at 80% 96%, rgb(var(--blob-3) / 0.26), transparent 60%),
+        radial-gradient(45rem 35rem at 5% 90%, rgb(var(--blob-4) / 0.20), transparent 60%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+body ::selection {
+    background-color: rgb(var(--a-400) / 0.55) !important;
+    color: rgb(var(--n-900)) !important;
+}
+
+/* ---------- Cards (every white panel, incl. camera card, popup) ---------- */
+body main .bg-white:not(.pointer-events-none):not(input),
+body #update-modal .bg-white {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-color: var(--glass-border) !important;
+    box-shadow: var(--glass-shadow), var(--glass-edge) !important;
+}
+
+body main .bg-white.rounded-2xl,
+body #update-modal .bg-white.rounded-2xl {
+    border-radius: 1.5rem;
+}
+
+body #update-modal .bg-white {
+    background-color: var(--glass-bg-strong);
+}
+
+body main .border-b.border-slate-200,
+body main .border-t.border-slate-200 {
+    border-color: rgb(var(--a-300) / 0.35);
+}
+
+/* ---------- Header + footer ---------- */
+header.bg-slate-900 {
+    background-color: var(--glass-dark);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border-bottom-color: var(--glass-dark-border);
+    box-shadow: 0 6px 24px rgb(var(--n-900) / 0.28);
+}
+
+header .bg-gradient-to-tr {
+    box-shadow: 0 4px 14px rgb(var(--a-500) / 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+header .bg-slate-800\/90 {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+}
+
+footer.bg-white {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-top-color: var(--glass-border);
+}
+

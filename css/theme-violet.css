@@ -1,0 +1,68 @@
+/* ---------- Preset: WHITE, PURPLE & SILVER (matches the sign-in page) ---------- */
+:root[data-theme="violet"] {
+    --a-50: 246 242 253;
+    --a-100: 237 228 251;
+    --a-200: 218 200 246;
+    --a-300: 192 162 238;
+    --a-400: 158 112 224;
+    --a-500: 130 76 208;
+    --a-600: 109 50 196;
+    --a-700: 85 34 156;
+    --a-800: 63 22 119;
+    --a-900: 42 14 79;
+    --a-hover: 85 34 156;
+    --on-accent: 255 255 255;
+    --n-50: 248 248 252;
+    --n-100: 240 242 249;
+    --n-200: 227 232 245;
+    --n-300: 199 208 232;
+    --n-400: 146 158 192;
+    --n-500: 102 90 122;
+    --n-600: 84 72 108;
+    --n-700: 66 50 96;
+    --n-800: 48 30 80;
+    --n-900: 34 20 58;
+    --n-950: 24 10 46;
+    --tint: 255 255 255;
+    --blob-1: 174 191 224;
+    --blob-2: 130 76 208;
+    --blob-3: 227 236 255;
+    --blob-4: 174 191 224;
+    --glass-bg: rgb(255 255 255 / 0.82);
+    --glass-border: rgb(174 191 224 / 0.6);
+}
+
+[data-theme="violet"] body header {
+    background: linear-gradient(135deg, #2a0e4f, #3f1677 56%, #55229c) !important;
+    border-bottom: 3px solid #aebfe0 !important;
+}
+
+[data-theme="violet"] :is(h1, h2) {
+    font-family: 'Playfair Display', Georgia, serif;
+    color: #2a0e4f;
+}
+
+[data-theme="violet"] #app-version-badge,
+[data-theme="violet"] #btn-signout {
+    background: linear-gradient(110deg, #9fb0d6, #eef4ff 30%, #a9bbe0 50%, #fff 65%, #9fb0d6);
+    color: #2a0e4f !important;
+    border-color: #fff !important;
+}
+
+/* Warning / already-registered colour: gold #EFBF04 */
+:root[data-theme="violet"] {
+    --w-50: 254 249 230;
+    --w-100: 252 242 205;
+    --w-300: 244 210 72;
+    --w-400: 239 191 4;
+    --w-500: 239 191 4;
+    --w-600: 239 191 4;
+    --w-700: 143 114 2;
+    --w-800: 110 88 2;
+    --w-900: 78 62 2;
+}
+
+/* dark text stays readable on gold */
+[data-theme="violet"] .bg-amber-600 {
+    color: #2a0e4f !important;
+}

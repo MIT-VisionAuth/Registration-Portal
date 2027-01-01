@@ -1,76 +1,86 @@
-# MIT-VisionAuth | Smart Attendance System Dataset Portal
+# MIT-VisionAuth Registration Portal
 
-> **Production-ready, client-side AI face dataset acquisition web application designed for MIT Academy of Engineering (MIT AoE) Smart Recognition Attendance Systems.**
+A browser-based registration portal for the MIT Academy of Engineering smart attendance system. Students register their academic details and capture 8 face poses with a webcam. Faculty register their details without face capture.
 
-![MIT-VisionAuth Portal Banner](https://img.shields.io/badge/MIT--VisionAuth-v5.0--AI-0891b2?style=for-the-badge&logo=google-chrome&logoColor=white)
-![MediaPipe](https://img.shields.io/badge/AI_Engine-MediaPipe_FaceMesh-0052CC?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT_AoE_Academic-emerald?style=for-the-badge)
+## Features
 
----
+- Sign-in required before either registration form opens
+- College email verification (students must verify before face capture)
+- Department, year and college email filled in from the student's PRN
+- Check for PRNs that are already registered
+- 8 face poses asked in a random order for each student
+- Automatic capture, with checks for lighting, distance and extra faces
+- Photo review, compressed upload and a printable receipt
+- Separate faculty registration form
 
-## 📌 Project Overview
+## Technology
 
-**MIT-VisionAuth** solves the dataset collection bottleneck in AI-driven facial recognition systems. It provides students with a seamless, guided, real-time AI camera interface to capture **8 standardized facial poses** (frontal, slight/moderate left and right turns, pitch up/down, smile, and blinks) directly in the browser. 
+- HTML, CSS and plain JavaScript (no build step)
+- Tailwind CSS and Font Awesome from CDNs
+- MediaPipe Face Mesh for face tracking in the browser
+- Supabase for sign-in, database and photo storage
 
-The portal automatically validates institutional student metadata, compresses biometric image samples on the client side, checks for duplicate PRN registrations, and transmits organized datasets directly to **Google Drive** and **Google Sheets** via Google Apps Script.
+## Student registration
 
----
+1. **Student data:** check the pre-filled details, choose division and batch, and accept the consent statement.
+2. **Face capture:** allow camera access, follow the on-screen pose instruction and hold still until the photo is taken. Tap a thumbnail to retake it.
+3. **Verification:** review the 8 photos and submit.
+4. **Submission:** save or print the confirmation receipt.
 
-## ✨ Key Features
+## Faculty registration
 
-- **🤖 Real-Time MediaPipe AI Sensing:** Evaluates 3D head geometry (yaw, pitch, roll, EAR, smile ratio) continuously in-browser without requiring external web servers.
-- **⏱️ Automated 1-Second Hold Capture:** Snaps photos automatically when the student holds the requested head pose inside the oval target frame.
-- **📐 Calibrated 8 Poses Specification:**
-  1. **Direct Frontal** ($0^\circ$ center)
-  2. **Slight Left Turn** ($\sim 20^\circ$ yaw)
-  3. **Moderate Left Turn** ($\sim 45^\circ$ yaw)
-  4. **Slight Right Turn** ($\sim 20^\circ$ yaw)
-  5. **Moderate Right Turn** ($\sim 45^\circ$ yaw)
-  6. **Chin Up** ($+15^\circ$ pitch upward)
-  7. **Chin Down** ($-15^\circ$ pitch downward)
-  8. **Smile / Eye Blink** (Frontal baseline with expression)
-- **🔍 Real-Time Duplicate PRN Check:** Checks the central Google Sheet database on PRN input blur to detect existing registrations.
-- **🗜️ Client-Side Fast Compression:** Compresses image datasets from ~4MB down to ~200KB before transmission to prevent upload timeouts.
-- **🔒 Data Ethics & Consent Disclaimer:** Integrated privacy agreement ensuring compliance with academic research standards.
+Faculty sign in with a college email that is not a PRN address. After email verification they fill in the form, and can submit it again to update their details. An admin then enables the faculty dashboard.
 
----
+## Photo naming
 
-## 🛠️ Tech Stack & Architecture
+Photos are numbered by pose, not by the order in which they were taken.
 
-- **Frontend:** HTML5, CSS3 (Tailwind CSS CDN), Vanilla Modern JavaScript (ES6+).
-- **Computer Vision Engine:** Google MediaPipe FaceMesh & Camera Utils (`@mediapipe/face_mesh`).
-- **Archive Generation:** JSZip (client-side fallback ZIP generation).
-- **Backend / Ingestion API:** Google Apps Script writing to Google Drive API & Google Sheets API.
+| File | Pose |
+|------|------|
+| `angle_1.jpg` | Direct frontal |
+| `angle_2.jpg` | Slight left turn |
+| `angle_3.jpg` | Moderate left turn |
+| `angle_4.jpg` | Slight right turn |
+| `angle_5.jpg` | Moderate right turn |
+| `angle_6.jpg` | Chin up |
+| `angle_7.jpg` | Chin down |
+| `angle_8.jpg` | Smile or blink |
 
----
+## Project structure
 
-## 🚀 Step-by-Step Usage Guide
+```
+index.html      student registration
+faculty.html    faculty registration
+verify.html     email verification
+config.json     deployment settings
+css/            theme, split by part of the page
+js/config/      Tailwind colour settings
+js/core/        shared state, configuration loading, helpers
+js/student/     step 1: PRN, dropdowns, form checks
+js/capture/     step 2: pose order, camera, quality checks, capture
+js/submit/      steps 3 and 4: review, upload, receipt
+js/auth/        sign-in check and email verification
+js/faculty/     faculty form
+```
 
-### For Students:
-1. **Step 1: Academic Registration**
-   - Enter your **Full Name**, **PRN Number**, **Contact Number**, **College Email** (`@mitaoe.ac.in`), **Department**, **Division** (`A1`, `B2`, etc.), and **Year of Study**.
-   - If your PRN is already registered, an alert banner will notify you with previous registration timestamp details.
-   - Accept the Academic Research Data Consent disclaimer and click **Start Automatic AI Camera Session**.
+Scripts depend on each other, so keep the order in which the HTML files load them.
 
-2. **Step 2: Automated Face Pose Capture**
-   - Grant webcam permissions when prompted by your browser.
-   - Align your face within the central dashed oval guide.
-   - Follow the **Top Directional HUD Arrow** and status badge instructions:
-     - Turn left or right to the requested angle ($\sim 20^\circ$ or $\sim 45^\circ$).
-     - Tilt chin up or down as guided.
-   - Once the pose is matched, hold still for **1 second** as the green progress bar fills. The shutter will flash automatically.
-   - Review or click thumbnails at any time to retake a specific angle.
-   - Click **Verify Dataset Samples** once all 8 images are captured.
+## Setup
 
-3. **Step 3: Verification & Submission**
-   - Review captured image samples, formatted metadata row (CSV), and directory paths.
-   - Click **Finalize & Submit Dataset** to send data directly to Google Drive & Google Sheets.
+1. Set up a Supabase project with authentication, the database tables and functions the scripts call, and a private storage bucket. The database scripts are not part of this repository.
+2. Enter your project's values in `config.json`. Do not copy them into this README or other documentation.
+3. Add the address of `verify.html` to the allowed redirect URLs in Supabase authentication settings.
+4. Make sure `loginUrl` in `config.json` points to your sign-in page.
+5. Host the folder over HTTPS. For local testing, run `python -m http.server` and open `http://localhost:8000`.
 
-4. **Step 4: Submission Receipt**
-   - Download or print your transaction confirmation receipt featuring a generated reference ID and SHA-256 integrity hash.
+If you change the Supabase project, also update the Content-Security-Policy in `index.html`.
 
----
+## Security and privacy
 
-## 📄 License & Academic Copyright
+- `config.json` is served to every visitor. Only a publishable (public) key belongs there, never a secret or service-role key.
+- Protect all data with Row Level Security and storage policies.
+- Face photos are sensitive personal data. Collect them only with consent and restrict who can access them.
 
-© 2026 **MIT Academy of Engineering (MIT AoE)**. All rights reserved. Built exclusively for academic research and evaluation of smart institutional attendance systems.
+## Copyright
+
+© 2026 MIT Academy of Engineering (MIT AoE). For academic use.
